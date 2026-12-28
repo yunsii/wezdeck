@@ -112,10 +112,10 @@ func TestSearchGroupsBySession(t *testing.T) {
 		{ID: "solo", Title: "other session", Score: 5},
 		{ID: "c2", Title: "weaker", Score: 3, Open: true},
 	}, s, nil)
-	if len(got) != 2 || got[0].ID != "c1" || got[0].Session != "c1" || got[0].Chats != 2 || !got[0].Open {
+	if len(got) != 2 || got[0].ID != "c1" || got[0].Session != "c1" || got[0].Chats != 2 || !got[0].Open || !got[0].Earlier {
 		t.Fatalf("grouped %+v", got)
 	}
-	if got[1].ID != "solo" || got[1].Session != "solo" || got[1].Chats != 1 {
+	if got[1].ID != "solo" || got[1].Session != "solo" || got[1].Chats != 1 || got[1].Earlier {
 		t.Fatalf("unbound chat %+v", got[1])
 	}
 }
@@ -127,7 +127,7 @@ func TestSearchSessionOpenWhenAnyChatRuns(t *testing.T) {
 	bindChat(s, chatObservation{AgentID: "old", Pane: paneA, Worktree: "/wt/a"}, 1)
 	bindChat(s, chatObservation{AgentID: "now", Prev: "old", Pane: paneA, Worktree: "/wt/a"}, 2)
 	got := groupSearchBySession([]catalogSearchItem{{ID: "old", Score: 4}}, s, map[string]bool{"now": true})
-	if len(got) != 1 || !got[0].Open || got[0].Session != "old" {
+	if len(got) != 1 || !got[0].Open || !got[0].Earlier || got[0].Session != "old" {
 		t.Fatalf("%+v", got)
 	}
 }

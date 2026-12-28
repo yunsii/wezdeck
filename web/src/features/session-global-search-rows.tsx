@@ -5,6 +5,7 @@ import { Sparkles } from 'lucide-react'
 import { Button } from '#/components/ui/button'
 
 import { AgentAvatar, agentLabel } from './agent-avatar'
+import { useChatTimeLabel } from './chat-time-label'
 import type { SearchItem } from './session-global-search-types'
 
 export function SearchRows({
@@ -15,6 +16,7 @@ export function SearchRows({
   onSelect: (key: string, rank: number) => void
 }) {
   const { t } = useLingui()
+  const timeOf = useChatTimeLabel()
   return (
     <ul className="divide-y divide-brand-edge">
       {items.map((item, rank) => (
@@ -33,8 +35,18 @@ export function SearchRows({
               tone="idle"
             />
             <span className="grid min-w-0 flex-1 gap-0.5">
-              <span className="truncate text-body font-medium">
-                {item.title || item.prompt || t`Untitled session`}
+              {/* a conversation and its copy (接力) share title and tasks:
+                  the time and the state tell them apart */}
+              <span className="flex min-w-0 items-baseline gap-2">
+                <span className="min-w-0 flex-1 truncate text-body font-medium">
+                  {item.title || item.prompt || t`Untitled session`}
+                </span>
+                <span
+                  data-testid="session-search-time"
+                  className="shrink-0 text-meta text-brand-label"
+                >
+                  {timeOf(item.at)}
+                </span>
               </span>
               {item.why ? (
                 <span
@@ -54,9 +66,13 @@ export function SearchRows({
                 </span>
               )}
               <span className="truncate text-meta text-brand-label">
-                {item.repo_label} · {item.worktree.split('/').at(-1)} ·{' '}
-                {agentLabel(item.agent, item.profile)} ·{' '}
-                {item.open ? t`Open` : t`History`}
+                {item.earlier
+                  ? t`Earlier chat`
+                  : item.open
+                    ? t`Open`
+                    : t`History`}{' '}
+                · {item.repo_label} · {item.worktree.split('/').at(-1)} ·{' '}
+                {agentLabel(item.agent, item.profile)}
               </span>
             </span>
           </Button>

@@ -39,8 +39,11 @@ preview), with `session` and `chats` (how many of its chats matched). A
 session counts as open when any of its chats runs; opening it lands on the
 session's page instead of resuming an earlier chat into its pane. A closed
 session resumes the matched chat.
-The result row shows the matching task, title, agent/profile, repository,
-worktree and open/history state. Opening a result fetches
+The result row shows the title, when the conversation was last active, the
+matching task, its state, repository, worktree and agent/profile. The state is
+打开, 历史, or 更早的对话 (`earlier`: the session is open, but on a later chat).
+Time and state are what tell a conversation from its 接力 copy, which carries
+the same title and tasks. Opening a result fetches
 `session.search.detail {key}` and presents that historical conversation's
 complete recorded task timeline (or bounded recent requests when no title
 history exists). A running result navigates to its existing page. An archived
@@ -104,7 +107,8 @@ new relay process can serve a recent persisted snapshot immediately.
 After 30 seconds the next search starts another refresh. Unchanged
 transcripts reuse the prior indexed record by path, size, mtime and that
 session's title revision. Search queries scan the short in-memory records,
-not the transcript files.
+not the transcript files; only what matched is checked on disk, and archived
+checkouts are checked per repository (`archiveProbe`), not per conversation.
 
 Claude roots stay separate for base, sub2api and Kimi. Codex reads the
 rollout's structured cwd/source and excludes `source.subagent` records.

@@ -29,7 +29,7 @@ import { ChatListItem } from './session-list-item'
 import { SessionListSkeleton } from './session-skeleton'
 import { TagFilterTrigger } from './session-tag-filter'
 import { useChatPreviewLabels } from './session-chat-badges'
-import { useChatTimeLabel } from './session-list'
+import { useChatTimeLabel } from './chat-time-label'
 import type { Section } from './console-interactions-sections'
 import { RollDemo } from './console-interactions-roll'
 

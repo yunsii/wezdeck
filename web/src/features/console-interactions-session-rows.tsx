@@ -12,7 +12,7 @@ import type { SessionChat } from './session-chats'
 import { chatPreview } from './session-chats'
 import { ChatListItem } from './session-list-item'
 import { useChatPreviewLabels } from './session-chat-badges'
-import { useChatTimeLabel } from './session-list'
+import { useChatTimeLabel } from './chat-time-label'
 import type { Section } from './console-interactions-sections'
 
 export type Sample = {

@@ -15,9 +15,7 @@ package main
 import (
 	"encoding/json"
 	"errors"
-	"io"
 	"os"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -79,34 +77,6 @@ func tmuxSessionAttached(socket, session string) bool {
 		return true
 	}
 	return strings.TrimSpace(string(out)) != "0"
-}
-
-var transcriptCwdPattern = regexp.MustCompile(`"cwd"\s*:\s*"((?:\\.|[^"\\])*)"`)
-
-// transcriptCwd keeps archived sessions visible after a WSL restart removed
-// their tmux panes. Codex and Claude both record cwd near the transcript head.
-func transcriptCwd(path string) string {
-	if path == "" {
-		return ""
-	}
-	f, err := os.Open(path)
-	if err != nil {
-		return ""
-	}
-	defer f.Close()
-	b, err := io.ReadAll(io.LimitReader(f, 128*1024))
-	if err != nil {
-		return ""
-	}
-	m := transcriptCwdPattern.FindSubmatch(b)
-	if len(m) != 2 {
-		return ""
-	}
-	value, err := strconv.Unquote(`"` + string(m[1]) + `"`)
-	if err != nil {
-		return ""
-	}
-	return value
 }
 
 // agentCommands: what an agent TUI pane runs (pane_current_command).

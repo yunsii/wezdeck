@@ -37,12 +37,7 @@ import type { NewSessionJob } from './session-new-route'
 import { buildChatGroups, chatPreview } from './session-chats'
 import { openGlobalSessionSearch } from './session-global-search'
 import type { SessionChat } from './session-chats'
-import {
-  chatTimeBucket,
-  formatChatClock,
-  formatChatDate,
-  formatChatWeekday,
-} from './chat-time'
+import { useChatTimeLabel } from './chat-time-label'
 import { groupsWithoutRow } from './session-spawn'
 import { useChatPreviewLabels } from './session-chat-badges'
 import { StartingGroups } from './session-spawn-rows'
@@ -90,19 +85,6 @@ function useRowsDuringPendingHandoff(
     wasHolding.current = holding
   }, [holding, selected])
   return result
-}
-
-export function useChatTimeLabel() {
-  const { t } = useLingui()
-  const { locale } = useLocale()
-  return (ms?: number) => {
-    if (!ms) return ''
-    const bucket = chatTimeBucket(ms)
-    if (bucket === 'today') return formatChatClock(ms, locale)
-    if (bucket === 'yesterday') return t`Yesterday`
-    if (bucket === 'weekday') return formatChatWeekday(ms, locale)
-    return formatChatDate(ms, locale)
-  }
 }
 
 function ChatSearch() {

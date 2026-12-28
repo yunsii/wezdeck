@@ -169,6 +169,7 @@ func buildCatalogFor(home string, previous map[string]catalogEntry, tree string)
 	// one read of the markers: they sit on the Windows drive, and asking for
 	// each of 3200 conversations made one 处理完 wait 22 s (2026-12-17)
 	closed := closedSessionsSet()
+	archive := newArchiveProbe()
 	codexIndexAt := int64(0)
 	if info, err := os.Stat(filepath.Join(home, ".codex", "session_index.jsonl")); err == nil {
 		codexIndexAt = info.ModTime().UnixNano()
@@ -176,7 +177,7 @@ func buildCatalogFor(home string, previous map[string]catalogEntry, tree string)
 	worktrees := map[string]struct{ root, label, worktree string }{}
 	add := func(id, agent, profile, cwd, path, prompt string) {
 		if !attention.SessionIDPattern.MatchString(id) || isPendingSessionID(id) || cwd == "" ||
-			(closed[id] && !sessionArchiveAvailable(id, time.Now())) {
+			(closed[id] && archive.marker(id) == nil) {
 			return
 		}
 		info, err := os.Stat(path)
@@ -212,7 +213,7 @@ func buildCatalogFor(home string, previous map[string]catalogEntry, tree string)
 			if tree != "" && old.Worktree != tree {
 				return
 			}
-			if _, ok := archivedCheckoutBranch(old); !ok {
+			if _, ok := archive.branch(old); !ok {
 				return
 			}
 			meta = struct{ root, label, worktree string }{old.RepoRoot, old.RepoLabel, old.Worktree}

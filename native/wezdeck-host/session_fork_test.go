@@ -137,7 +137,27 @@ func TestForkEarlierChatOfRunningSession(t *testing.T) {
 	if raw, _ := os.ReadFile(copied); strings.Contains(string(raw), oldID) || !strings.Contains(string(raw), job.SessionID) {
 		t.Fatalf("copy keeps the old id: %s", raw)
 	}
+	// the search lists the copy in its own checkout, not the original's
+	if got := transcriptCwd(copied); !strings.Contains(got, "/.worktrees/repo/session-") {
+		t.Fatalf("copy belongs to %q", got)
+	}
 	if rec := loadAutoTitles()[job.SessionID]; rec.Title != "旧标题" || len(rec.History) != 2 {
 		t.Fatalf("title and task history did not come along: %+v", rec)
+	}
+}
+
+// A copy made before the fork rewrote cwd: its head names the original
+// checkout, its folder and later lines the new one.
+func TestTranscriptCwdOfCopiedConversation(t *testing.T) {
+	const from, to = "/w/.worktrees/r/session-a", "/w/.worktrees/r/session-b"
+	path := filepath.Join(t.TempDir(), "projects", nonAlnum.ReplaceAllString(to, "-"), "x.jsonl")
+	old := `{"cwd":"` + from + `"}` + "\n" + `{"cwd":"` + from + `/web"}` + "\n"
+	writeHistoryFixture(t, path, old+`{"cwd":"`+to+`/web"}`+"\n"+`{"cwd":"`+to+`"}`+"\n")
+	if got := transcriptCwd(path); got != to {
+		t.Fatalf("got %q", got)
+	}
+	writeHistoryFixture(t, path, old)
+	if got := transcriptCwd(path); got != from {
+		t.Fatalf("no line fits: got %q", got)
 	}
 }

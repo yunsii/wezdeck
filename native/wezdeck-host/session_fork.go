@@ -62,7 +62,7 @@ func forkCatalogEntry(entry catalogEntry) (string, string, error) {
 		launcher = testLauncher
 	}
 	id := newUUIDv4()
-	transcript, err := copyClaudeConversation(entry, id, cwd)
+	transcript, err := copyClaudeConversation(entry, id, tree, cwd)
 	if err != nil {
 		return "", "", err
 	}
@@ -136,7 +136,7 @@ func forkCatalogEntry(entry catalogEntry) (string, string, error) {
 // --fork-session writes nothing before the first message and then only what
 // follows the last compaction: the page showed an empty session, and 1330
 // messages would have become 5 (2026-12-25).
-func copyClaudeConversation(entry catalogEntry, id, cwd string) (string, error) {
+func copyClaudeConversation(entry catalogEntry, id, tree, cwd string) (string, error) {
 	raw, err := os.ReadFile(entry.Path)
 	if err != nil {
 		return "", fmt.Errorf("session.open: read the conversation: %w", err)
@@ -144,6 +144,10 @@ func copyClaudeConversation(entry catalogEntry, id, cwd string) (string, error) 
 	// quotes inside message text are escaped, so only real fields match
 	for _, field := range []string{"sessionId", "session_id"} {
 		raw = bytes.ReplaceAll(raw, []byte(`"`+field+`":"`+entry.ID+`"`), []byte(`"`+field+`":"`+id+`"`))
+	}
+	// and it now belongs to the new checkout
+	for _, end := range []string{`"`, `/`} {
+		raw = bytes.ReplaceAll(raw, []byte(`"cwd":"`+entry.Worktree+end), []byte(`"cwd":"`+tree+end))
 	}
 	dir := filepath.Join(filepath.Dir(filepath.Dir(entry.Path)), nonAlnum.ReplaceAllString(cwd, "-"))
 	if err := os.MkdirAll(dir, 0700); err != nil {

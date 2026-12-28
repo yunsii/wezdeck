@@ -557,10 +557,11 @@ func readSessionArchive(id string) (sessionArchiveMarker, bool) {
 
 func sessionArchiveAvailable(id string, now time.Time) bool {
 	marker, ok := readSessionArchive(id)
-	if !ok {
-		return false
-	}
-	age := now.Sub(time.UnixMilli(marker.ArchivedAt))
+	return ok && marker.available(now)
+}
+
+func (m sessionArchiveMarker) available(now time.Time) bool {
+	age := now.Sub(time.UnixMilli(m.ArchivedAt))
 	return age >= 0 && age < sessionArchivePeriod
 }
 

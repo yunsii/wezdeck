@@ -592,8 +592,8 @@ msgid "Agent name"
 msgstr "Agent name"
 
 #: src/features/landing-page.tsx:248
-#: src/features/session-list.tsx:331
-#: src/features/session-list.tsx:380
+#: src/features/session-list.tsx:313
+#: src/features/session-list.tsx:362
 msgid "Agent sessions"
 msgstr "Agent sessions"
 
@@ -2087,7 +2087,7 @@ msgstr "Create ticket"
 #~ msgid "Create workspace"
 #~ msgstr "Create workspace"
 
-#: src/features/session-list.tsx:184
+#: src/features/session-list.tsx:166
 msgid "Creating sessions"
 msgstr "Creating sessions"
 
@@ -2493,6 +2493,10 @@ msgstr "Draft"
 #: src/features/session-reorder.tsx:238
 #~ msgid "Drag to reorder, or ↑ / ↓"
 #~ msgstr "Drag to reorder, or ↑ / ↓"
+
+#: src/features/session-global-search-rows.tsx:70
+msgid "Earlier chat"
+msgstr "Earlier chat"
 
 #: src/features/session-commands.tsx:178
 #~ msgid "Earlier conversations in this worktree. Running ones open directly; archived ones resume in a new pane."
@@ -3069,7 +3073,7 @@ msgstr "Hide files"
 msgid "Hide initial prompt"
 msgstr "Hide initial prompt"
 
-#: src/features/session-global-search-rows.tsx:59
+#: src/features/session-global-search-rows.tsx:73
 msgid "History"
 msgstr "History"
 
@@ -3984,7 +3988,7 @@ msgid "New line"
 msgstr "New line"
 
 #: src/features/sent-history-row.tsx:119
-#: src/features/session-list.tsx:202
+#: src/features/session-list.tsx:184
 #: src/features/session-new-header.tsx:41
 #: src/features/session-new-job.tsx:391
 #: src/features/session-new-job.tsx:391
@@ -4128,7 +4132,7 @@ msgstr "No activity yet"
 msgid "No Agent session in this window"
 msgstr "No Agent session in this window"
 
-#: src/features/session-list.tsx:323
+#: src/features/session-list.tsx:305
 msgid "No agent sessions are running."
 msgstr "No agent sessions are running."
 
@@ -4270,7 +4274,7 @@ msgstr "No sessions match that search."
 msgid "No sessions match that search. Ctrl+Enter asks an agent."
 msgstr "No sessions match that search. Ctrl+Enter asks an agent."
 
-#: src/features/session-list.tsx:322
+#: src/features/session-list.tsx:304
 msgid "No sessions with this tag."
 msgstr "No sessions with this tag."
 
@@ -4571,7 +4575,7 @@ msgstr "Only this trace"
 msgid "Only up to {MAX_IMAGES} images fit in one message"
 msgstr "Only up to {MAX_IMAGES} images fit in one message"
 
-#: src/features/session-global-search-rows.tsx:59
+#: src/features/session-global-search-rows.tsx:72
 #: src/features/session-tickets.tsx:132
 #: src/features/session-tickets.tsx:272
 #: src/features/ticket-pipeline.tsx:211
@@ -6045,7 +6049,7 @@ msgstr "Search results"
 #: src/features/session-global-search-results.tsx:90
 #: src/features/session-global-search-results.tsx:91
 #: src/features/session-global-search.tsx:230
-#: src/features/session-list.tsx:113
+#: src/features/session-list.tsx:95
 msgid "Search sessions"
 msgstr "Search sessions"
 
@@ -6288,15 +6292,15 @@ msgstr "Sessions"
 #: src/features/console-shell.tsx:92
 #: src/features/landing-page.tsx:90
 #: src/features/session-header.tsx:302
-#: src/features/session-list.tsx:157
-#: src/features/session-list.tsx:406
+#: src/features/session-list.tsx:139
+#: src/features/session-list.tsx:388
 #: src/features/session-new-header.tsx:27
 #: src/features/session-new-job.tsx:410
 msgctxt "nav"
 msgid "Sessions"
 msgstr "Sessions"
 
-#: src/features/session-list.tsx:369
+#: src/features/session-list.tsx:351
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 
@@ -6944,7 +6948,7 @@ msgid "Terminal settings unavailable"
 msgstr "Terminal settings unavailable"
 
 #: src/features/session-info-actions.tsx:185
-#: src/features/session-list.tsx:134
+#: src/features/session-list.tsx:116
 #: src/features/terminal-windows.tsx:269
 msgid "Terminal windows"
 msgstr "Terminal windows"
@@ -7656,7 +7660,7 @@ msgstr "Unstar"
 
 #: src/features/session-commands.tsx:249
 #: src/features/session-global-search-preview.tsx:45
-#: src/features/session-global-search-rows.tsx:37
+#: src/features/session-global-search-rows.tsx:42
 #: src/features/session-header.tsx:281
 #: src/features/session-header.tsx:283
 #: src/features/session-info.tsx:227
@@ -8370,8 +8374,8 @@ msgstr "WSL write budget used"
 msgid "yes"
 msgstr "yes"
 
+#: src/features/chat-time-label.ts:21
 #: src/features/console-activity.tsx:182
-#: src/features/session-list.tsx:102
 msgid "Yesterday"
 msgstr "Yesterday"
 

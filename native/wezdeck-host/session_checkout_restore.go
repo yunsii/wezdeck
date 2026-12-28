@@ -16,29 +16,89 @@ import (
 // A closed conversation may outlive its checkout. Only a marked, automatically
 // created branch can be recreated at the exact path recorded when it closed.
 func archivedCheckoutBranch(entry catalogEntry) (string, bool) {
-	marker, ok := readSessionArchive(entry.ID)
+	return newArchiveProbe().branch(entry)
+}
+
+// archiveProbe answers for many conversations with one read of each marker,
+// one repository scan and two git calls per repository. Asked one by one, 45
+// archived conversations took 7.4 s of every search (2026-12-28).
+type archiveProbe struct {
+	now     time.Time
+	markers map[string]*sessionArchiveMarker // nil: none, or past its period
+	known   map[string]bool
+	repos   map[string]archiveRepo
+}
+
+type archiveRepo struct {
+	created map[string]string // branch → wezdeckAutoCreatedAt
+	heads   map[string]bool
+}
+
+func newArchiveProbe() *archiveProbe {
+	return &archiveProbe{now: time.Now(), markers: map[string]*sessionArchiveMarker{},
+		repos: map[string]archiveRepo{}}
+}
+
+func (p *archiveProbe) marker(id string) *sessionArchiveMarker {
+	found, read := p.markers[id]
+	if !read {
+		if m, ok := readSessionArchive(id); ok && m.available(p.now) {
+			found = &m
+		}
+		p.markers[id] = found
+	}
+	return found
+}
+
+func (p *archiveProbe) knownRepo(root string) bool {
+	if p.known == nil {
+		p.known = map[string]bool{}
+		for _, r := range knownRepos() {
+			p.known[r.Root] = true
+		}
+	}
+	return root != "" && p.known[root]
+}
+
+func (p *archiveProbe) repo(root string) archiveRepo {
+	if found, ok := p.repos[root]; ok {
+		return found
+	}
+	repo := archiveRepo{created: map[string]string{}, heads: map[string]bool{}}
+	out, _ := exec.Command("git", "-C", root, "config", "--local", "--get-regexp",
+		`^branch\..*\.wezdeckautocreatedat$`).Output()
+	for _, line := range strings.Split(string(out), "\n") {
+		key, value, ok := strings.Cut(line, " ")
+		if ok && len(key) > len("branch..wezdeckautocreatedat") {
+			repo.created[key[len("branch."):len(key)-len(".wezdeckautocreatedat")]] = strings.TrimSpace(value)
+		}
+	}
+	out, _ = exec.Command("git", "-C", root, "for-each-ref", "--format=%(refname)", "refs/heads/dev/").Output()
+	for _, ref := range strings.Fields(string(out)) {
+		repo.heads[strings.TrimPrefix(ref, "refs/heads/")] = true
+	}
+	p.repos[root] = repo
+	return repo
+}
+
+func (p *archiveProbe) branch(entry catalogEntry) (string, bool) {
+	marker := p.marker(entry.ID)
 	base := filepath.Base(entry.Worktree)
-	if !ok || !sessionArchiveAvailable(entry.ID, time.Now()) ||
-		marker.Repo != entry.RepoRoot || marker.Worktree != entry.Worktree ||
+	if marker == nil || marker.Repo != entry.RepoRoot || marker.Worktree != entry.Worktree ||
 		entry.Cwd != entry.Worktree || !strings.HasPrefix(base, "session-") ||
-		!isKnownRepo(entry.RepoRoot) {
+		!p.knownRepo(entry.RepoRoot) {
 		return "", false
 	}
-	branch := "dev/" + base
-	value, err := exec.Command("git", "-C", entry.RepoRoot, "config", "--local", "--get",
-		"branch."+branch+".wezdeckAutoCreatedAt").Output()
-	if err == nil {
-		created, err := strconv.ParseInt(strings.TrimSpace(string(value)), 10, 64)
+	branch, repo := "dev/"+base, p.repo(entry.RepoRoot)
+	if value, ok := repo.created[branch]; ok {
+		created, err := strconv.ParseInt(value, 10, 64)
 		if err != nil || created <= 0 || created > marker.ArchivedAt {
 			return "", false
 		}
 	} else if !legacySessionWorktreePath(entry.RepoRoot, entry.Worktree) {
 		return "", false
 	}
-	if err := exec.Command("git", "-C", entry.RepoRoot, "show-ref", "--verify", "--quiet", "refs/heads/"+branch).Run(); err != nil {
-		return "", false
-	}
-	return branch, true
+	return branch, repo.heads[branch]
 }
 
 func restoreArchivedCheckout(entry catalogEntry) error {

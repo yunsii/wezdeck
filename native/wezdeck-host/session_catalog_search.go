@@ -32,7 +32,9 @@ type catalogSearchItem struct {
 	// its chats matched (docs/session-identity.md). One result per session.
 	Session string `json:"session,omitempty"`
 	Chats   int    `json:"chats,omitempty"`
-	Score   int    `json:"-"`
+	// Earlier: the session is open, but on another chat than this one
+	Earlier bool `json:"earlier,omitempty"`
+	Score   int  `json:"-"`
 }
 
 // catalogMatch scores an entry against every term of the query (0 = some
@@ -136,8 +138,10 @@ func catalogCandidates(entries map[string]catalogEntry, live map[string]attentio
 	out := make([]catalogCandidate, 0)
 	worktreeAlive := map[string]bool{}
 	profiles := map[string]bool{}
+	closed, archive := closedSessionsSet(), newArchiveProbe()
 	for _, entry := range entries {
-		if sessionWasClosed(entry.ID) && !sessionArchiveAvailable(entry.ID, time.Now()) {
+		score, matchedTask := keep(entry)
+		if score == 0 || (closed[entry.ID] && archive.marker(entry.ID) == nil) {
 			continue
 		}
 		alive, checked := worktreeAlive[entry.Cwd]
@@ -147,13 +151,9 @@ func catalogCandidates(entries map[string]catalogEntry, live map[string]attentio
 			worktreeAlive[entry.Cwd] = alive
 		}
 		if !alive {
-			_, alive = archivedCheckoutBranch(entry)
+			_, alive = archive.branch(entry)
 		}
 		if !alive {
-			continue
-		}
-		score, matchedTask := keep(entry)
-		if score == 0 {
 			continue
 		}
 		if info, err := os.Stat(entry.Path); err != nil || !info.Mode().IsRegular() {
@@ -313,6 +313,7 @@ func groupSearchBySession(results []catalogSearchItem, store *sessionStore, live
 		if at, seen := index[sid]; seen {
 			out[at].Chats++
 			if item.Open {
+				out[at].Earlier = out[at].Earlier || !out[at].Open
 				out[at].Open, out[at].CanResume = true, true
 			}
 			continue
@@ -321,7 +322,7 @@ func groupSearchBySession(results []catalogSearchItem, store *sessionStore, live
 		if ws := store.Sessions[sid]; ws != nil && !item.Open {
 			for _, c := range ws.Chats {
 				if live[c.AgentID] {
-					item.Open, item.CanResume = true, true
+					item.Open, item.CanResume, item.Earlier = true, true, true
 					break
 				}
 			}

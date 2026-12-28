@@ -15,6 +15,8 @@ export type SearchItem = {
   /** the WezDeck session (one result per session) and its matched chats */
   session?: string
   chats?: number
+  /** the session is open, but on another chat than this one */
+  earlier?: boolean
   /** 让 agent 找: why the agent picked it */
   why?: string
 }
