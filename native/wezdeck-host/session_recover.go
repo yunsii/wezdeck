@@ -115,8 +115,8 @@ func resumablePaneFor(id string) bool {
 		return false
 	}
 	p := snap[e.TmuxSocket+"|"+e.TmuxPane]
-	if !canRecoverSession(e, p) {
-		return false
+	if _, gone := goneCheckoutOf(p.cwd); gone || !canRecoverSession(e, p) {
+		return false // an agent cannot start in a directory that is gone
 	}
 	path, family := findTranscript(id)
 	_, profileOK := recoverProfile(p, family)
@@ -168,6 +168,10 @@ func recoverSessionLocked(id, trigger string, waitFrom time.Time) (any, error) {
 			return map[string]any{"v": 1, "ok": true, "id": id, "already_running": true}, nil
 		}
 		return nil, errors.New("the original pane is unavailable for recovery")
+	}
+	if _, gone := goneCheckoutOf(pane.cwd); gone {
+		hostlog.Logf("session_recover", "id=%s pane=%s trigger=%s outcome=checkout_gone", id, pane.id, trigger)
+		return nil, errors.New("the session's directory was deleted; start a new session")
 	}
 	unlock, err := lockSessionWorktree(pane.cwd)
 	if err != nil {

@@ -375,6 +375,11 @@ export const capabilityGroups: Array<CapabilityGroup> = [
         'Save a repository avatar: text, colour, an uploaded icon or back to auto (repos.json)',
       ),
       c(
+        'repo.retire',
+        '确认后归档目录已删除的仓库的全部会话：关闭面板，保留对话记录',
+        'After confirmation, archive every session of a repository deleted from disk: close panes, keep transcripts',
+      ),
+      c(
         'worktree.describe',
         '改工作站的一行描述（git 分支描述）',
         'Set a workstation’s one-line purpose (its git branch description)',

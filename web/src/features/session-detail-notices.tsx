@@ -27,10 +27,13 @@ export function SessionStaleNotice({
  */
 export function SessionInputUnavailable({
   resumable,
+  gone = false,
   dormant = false,
   dormantReason,
 }: {
   resumable: boolean
+  /** the session's directory was deleted (host checkout_gone.go) */
+  gone?: boolean
   dormant?: boolean
   /** set when the relay put it to sleep under pressure, e.g. "tight: inotify 120/128" */
   dormantReason?: string
@@ -39,7 +42,9 @@ export function SessionInputUnavailable({
   return (
     <p role="status" className="text-meta text-brand-label">
       {!resumable
-        ? t`This conversation is read-only.`
+        ? gone
+          ? t`This session's directory was deleted, so it cannot continue here. Start a new session in the current repository.`
+          : t`This conversation is read-only.`
         : !dormant
           ? t`The agent is no longer running in this terminal. Sending a message starts it.`
           : dormantReason

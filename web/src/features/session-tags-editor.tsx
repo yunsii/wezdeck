@@ -314,14 +314,18 @@ export function SessionTagsSlot({
   upgrade,
   inbox,
   place,
+  gone,
 }: {
   tags?: string[]
   upgrade?: AgentUpgrade
   inbox?: SessionInbox
   /** repo[/workstation] (session-chats chatPlace): the list has no sections */
   place?: string
+  /** the session's directory was deleted (host checkout_gone.go) */
+  gone?: boolean
 }) {
-  if (!place && !tags?.length && !upgrade && !inboxMarked(inbox)) return null
+  if (!gone && !place && !tags?.length && !upgrade && !inboxMarked(inbox))
+    return null
   return (
     <span className="flex h-[18px] min-w-0 items-center gap-1">
       <StarMark inbox={inbox} />
@@ -334,9 +338,24 @@ export function SessionTagsSlot({
           {place}
         </span>
       ) : null}
+      {gone ? <CheckoutGoneTag /> : null}
       <InboxTag inbox={inbox} />
       {upgrade ? <UpgradeTag upgrade={upgrade} /> : null}
       <SessionTagsInline tags={tags} />
+    </span>
+  )
+}
+
+/** 目录已删除: the repository or worktree is gone from disk. */
+function CheckoutGoneTag() {
+  const { t } = useLingui()
+  return (
+    <span
+      data-testid="session-gone-tag"
+      title={t`The session's directory no longer exists; archive it when you are done with it`}
+      className="session-tag shrink-0 py-px text-meta leading-4"
+    >
+      {t`Directory deleted`}
     </span>
   )
 }
@@ -374,8 +393,9 @@ export function sessionRowTracks(
   upgrade?: AgentUpgrade,
   inbox?: SessionInbox,
   place?: string,
+  gone?: boolean,
 ) {
-  return place || tags?.length || upgrade || inboxMarked(inbox)
+  return gone || place || tags?.length || upgrade || inboxMarked(inbox)
     ? 'grid-rows-[24px_20px_18px]'
     : 'grid-rows-[24px_20px]'
 }

@@ -26,6 +26,10 @@ msgstr ", "
 msgid "· summary"
 msgstr "· summary"
 
+#: src/features/me-repositories-gone.tsx:114
+msgid "“{label}” no longer exists on this computer. This closes the terminals of all its sessions, including any agent still running. Conversations stay searchable for up to 30 days. No files are deleted."
+msgstr "“{label}” no longer exists on this computer. This closes the terminals of all its sessions, including any agent still running. Conversations stay searchable for up to 30 days. No files are deleted."
+
 #: src/features/session-delete.tsx:171
 #~ msgid "“{title}” has commits not confirmed on the default branch. Delete the session and worktree anyway? Those commits stay on the local branch, and the conversation history is kept."
 #~ msgstr "“{title}” has commits not confirmed on the default branch. Delete the session and worktree anyway? Those commits stay on the local branch, and the conversation history is kept."
@@ -443,7 +447,7 @@ msgstr "A multi-repo fanout proposal is waiting for your approval."
 msgid "A new conversation is starting in this agent"
 msgstr "A new conversation is starting in this agent"
 
-#: src/features/session-tags-editor.tsx:361
+#: src/features/session-tags-editor.tsx:380
 msgid "A newer agent is installed ({versions}); the session restarts on it once idle"
 msgstr "A newer agent is installed ({versions}); the session restarts on it once idle"
 
@@ -579,7 +583,7 @@ msgstr "Agent concurrency peak"
 msgid "Agent defaults"
 msgstr "Agent defaults"
 
-#: src/features/me-repositories.tsx:257
+#: src/features/me-repositories.tsx:258
 msgid "Agent for selected repositories"
 msgstr "Agent for selected repositories"
 
@@ -788,7 +792,7 @@ msgstr "Application schedules"
 msgid "Applies to new conversations. Resuming a conversation keeps the mode it started with."
 msgstr "Applies to new conversations. Resuming a conversation keeps the mode it started with."
 
-#: src/features/me-repositories.tsx:276
+#: src/features/me-repositories.tsx:277
 msgid "Apply to selected"
 msgstr "Apply to selected"
 
@@ -863,6 +867,16 @@ msgstr "Archive “{title}”? This closes its Agent pane. An eligible, delivere
 msgid "Archive “{title}”? This removes it from the session list. The conversation remains searchable for up to 30 days while its transcript exists."
 msgstr "Archive “{title}”? This removes it from the session list. The conversation remains searchable for up to 30 days while its transcript exists."
 
+#: src/features/me-repositories-gone.tsx:89
+#: src/features/me-repositories-gone.tsx:96
+#: src/features/me-repositories-gone.tsx:138
+msgid "Archive all"
+msgstr "Archive all"
+
+#: src/features/me-repositories-gone.tsx:106
+msgid "Archive all sessions?"
+msgstr "Archive all sessions?"
+
 #: src/features/repo-links.tsx:424
 #~ msgid "Archive and remove checkouts you no longer use to free slots. The limit is set by WEZDECK_REPO_WORKTREE_LIMIT on the host."
 #~ msgstr "Archive and remove checkouts you no longer use to free slots. The limit is set by WEZDECK_REPO_WORKTREE_LIMIT on the host."
@@ -876,6 +890,10 @@ msgstr "Archive session"
 #: src/features/me-autotitle.tsx:170
 msgid "Archived"
 msgstr "Archived"
+
+#: src/features/me-repositories-gone.tsx:42
+msgid "Archived {archived}; {failed} could not be archived."
+msgstr "Archived {archived}; {failed} could not be archived."
 
 #: src/features/console-collab.tsx:250
 msgid "Archived ticket"
@@ -1022,7 +1040,7 @@ msgstr "Automatic refresh"
 #~ msgid "Automatic update restart failed: {0}"
 #~ msgstr "Automatic update restart failed: {0}"
 
-#: src/features/session-tags-editor.tsx:358
+#: src/features/session-tags-editor.tsx:377
 msgid "Automatic update restart failed: {failed}"
 msgstr "Automatic update restart failed: {failed}"
 
@@ -1045,8 +1063,8 @@ msgstr "Available"
 msgid "Available on this computer only"
 msgstr "Available on this computer only"
 
-#: src/features/me-repositories.tsx:118
 #: src/features/me-repositories.tsx:119
+#: src/features/me-repositories.tsx:120
 #: src/features/me-repository-look.tsx:111
 msgid "Avatar"
 msgstr "Avatar"
@@ -1245,6 +1263,7 @@ msgstr "cancel"
 #: src/features/code-review.tsx:245
 #: src/features/code-review.tsx:290
 #: src/features/disk-reclaim-control.tsx:276
+#: src/features/me-repositories-gone.tsx:128
 #: src/features/sent-history-row.tsx:189
 #: src/features/session-delete.tsx:275
 #: src/features/session-follow-up.tsx:92
@@ -1988,7 +2007,7 @@ msgstr "Could not read agent profiles."
 msgid "Could not read auto-title status."
 msgstr "Could not read auto-title status."
 
-#: src/features/me-repositories.tsx:228
+#: src/features/me-repositories.tsx:229
 msgid "Could not read repositories."
 msgstr "Could not read repositories."
 
@@ -2203,7 +2222,7 @@ msgstr "Default · {defaultLabel}"
 msgid "Default ({defaultBackend})"
 msgstr "Default ({defaultBackend})"
 
-#: src/features/me-repositories.tsx:154
+#: src/features/me-repositories.tsx:155
 msgid "Default agent"
 msgstr "Default agent"
 
@@ -2253,6 +2272,10 @@ msgstr "Delete comment"
 #: src/features/session-tag-filter.tsx:462
 msgid "Delete tag"
 msgstr "Delete tag"
+
+#: src/features/me-repositories-gone.tsx:61
+msgid "Deleted from disk"
+msgstr "Deleted from disk"
 
 #: src/features/session-new-job.tsx:179
 #~ msgid "Deliver first message"
@@ -2375,6 +2398,10 @@ msgstr "Direct input share"
 msgid "Directory"
 msgstr "Directory"
 
+#: src/features/session-tags-editor.tsx:358
+msgid "Directory deleted"
+msgstr "Directory deleted"
+
 #: src/features/me-notifications.tsx:428
 msgid "Disable on this device"
 msgstr "Disable on this device"
@@ -2387,7 +2414,7 @@ msgstr "Disable this agent"
 #: src/features/me-agents.tsx:45
 #: src/features/me-agents.tsx:231
 #: src/features/me-autotitle.tsx:433
-#: src/features/me-repositories.tsx:78
+#: src/features/me-repositories.tsx:79
 msgid "Disabled"
 msgstr "Disabled"
 
@@ -2473,11 +2500,11 @@ msgstr "Done. The worktree has work not on the main branch yet, so it stays"
 msgid "Done. The worktree is recycled in 10 seconds"
 msgstr "Done. The worktree is recycled in 10 seconds"
 
-#: src/features/session-detail-notices.tsx:46
+#: src/features/session-detail-notices.tsx:51
 msgid "Dormant (resource pressure: {dormantReason}). Sending a message starts it."
 msgstr "Dormant (resource pressure: {dormantReason}). Sending a message starts it."
 
-#: src/features/session-detail-notices.tsx:47
+#: src/features/session-detail-notices.tsx:52
 msgid "Dormant (since the host restarted). Sending a message starts it."
 msgstr "Dormant (since the host restarted). Sending a message starts it."
 
@@ -4034,7 +4061,7 @@ msgstr "New session in this group"
 msgid "New session title"
 msgstr "New session title"
 
-#: src/features/me-repositories.tsx:238
+#: src/features/me-repositories.tsx:239
 msgid "New sessions use each repository's agent, or the system default when none is set."
 msgstr "New sessions use each repository's agent, or the system default when none is set."
 
@@ -4259,7 +4286,7 @@ msgstr "No recent result"
 msgid "No report has been generated for this period."
 msgstr "No report has been generated for this period."
 
-#: src/features/me-repositories.tsx:308
+#: src/features/me-repositories.tsx:313
 msgid "No repositories yet"
 msgstr "No repositories yet"
 
@@ -4649,8 +4676,8 @@ msgid "Open session"
 msgstr "Open session"
 
 #: src/features/session-composer.tsx:373
-#: src/features/session-detail-notices.tsx:74
-#: src/features/session-detail-parts.tsx:115
+#: src/features/session-detail-notices.tsx:79
+#: src/features/session-detail-parts.tsx:116
 msgid "Open settings"
 msgstr "Open settings"
 
@@ -5510,7 +5537,7 @@ msgstr "Repositories"
 msgid "Repository"
 msgstr "Repository"
 
-#: src/features/me-repositories.tsx:234
+#: src/features/me-repositories.tsx:235
 msgid "Repository agent settings could not be read on the host. Saving is unavailable."
 msgstr "Repository agent settings could not be read on the host. Saving is unavailable."
 
@@ -5522,7 +5549,7 @@ msgstr "Repository agent settings could not be read on the host. Saving is unava
 msgid "Repository agent settings could not be read. Select an agent explicitly."
 msgstr "Repository agent settings could not be read. Select an agent explicitly."
 
-#: src/features/me-repositories.tsx:146
+#: src/features/me-repositories.tsx:147
 #: src/features/session-new-panels.tsx:81
 #: src/features/session-new-panels.tsx:82
 msgid "Repository default"
@@ -6096,11 +6123,11 @@ msgstr "seen"
 msgid "Select a target repository first."
 msgstr "Select a target repository first."
 
-#: src/features/me-repositories.tsx:254
+#: src/features/me-repositories.tsx:255
 msgid "Select all"
 msgstr "Select all"
 
-#: src/features/me-repositories.tsx:107
+#: src/features/me-repositories.tsx:108
 msgid "Select repository"
 msgstr "Select repository"
 
@@ -6180,7 +6207,7 @@ msgstr "Send when this turn ends"
 msgid "Sending action…"
 msgstr "Sending action…"
 
-#: src/features/session-detail-parts.tsx:90
+#: src/features/session-detail-parts.tsx:91
 msgid "Sending interrupt…"
 msgstr "Sending interrupt…"
 
@@ -6309,9 +6336,17 @@ msgctxt "nav"
 msgid "Sessions"
 msgstr "Sessions"
 
+#: src/features/me-repositories-gone.tsx:43
+msgid "Sessions archived"
+msgstr "Sessions archived"
+
 #: src/features/session-list.tsx:351
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
+
+#: src/features/me-repositories-gone.tsx:81
+msgid "Sessions left: {count}"
+msgstr "Sessions left: {count}"
 
 #: src/features/console-diagnostics.tsx:225
 #: src/features/console-me.tsx:466
@@ -6488,7 +6523,7 @@ msgid "Some numbers are missing: {missing}"
 msgstr "Some numbers are missing: {missing}"
 
 #: src/features/session-composer.tsx:351
-#: src/features/session-detail-parts.tsx:99
+#: src/features/session-detail-parts.tsx:100
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "Someone just used the desk; sending in {retryIn}s…"
 
@@ -6824,14 +6859,14 @@ msgstr "System and WSL disk, memory, swap, or sustained CPU load."
 #: src/features/console-me.tsx:241
 #: src/features/me-agents.tsx:196
 #: src/features/me-agents.tsx:198
-#: src/features/me-repositories.tsx:147
-#: src/features/me-repositories.tsx:163
-#: src/features/me-repositories.tsx:264
+#: src/features/me-repositories.tsx:148
+#: src/features/me-repositories.tsx:164
+#: src/features/me-repositories.tsx:265
 #: src/features/session-new-panels.tsx:348
 msgid "System default"
 msgstr "System default"
 
-#: src/features/me-repositories.tsx:164
+#: src/features/me-repositories.tsx:165
 msgid "System default unavailable"
 msgstr "System default unavailable"
 
@@ -7017,7 +7052,7 @@ msgstr "The agent is asking you (question {number} of {total})"
 msgid "The agent is looking · {seconds}s"
 msgstr "The agent is looking · {seconds}s"
 
-#: src/features/session-detail-notices.tsx:44
+#: src/features/session-detail-notices.tsx:49
 msgid "The agent is no longer running in this terminal. Sending a message starts it."
 msgstr "The agent is no longer running in this terminal. Sending a message starts it."
 
@@ -7037,7 +7072,7 @@ msgstr "The agent search failed"
 msgid "The agent search for “{q}” failed"
 msgstr "The agent search for “{q}” failed"
 
-#: src/features/session-tags-editor.tsx:360
+#: src/features/session-tags-editor.tsx:379
 msgid "The agent started without output-rate telemetry; the session restarts with it once idle"
 msgstr "The agent started without output-rate telemetry; the session restarts with it once idle"
 
@@ -7109,6 +7144,10 @@ msgstr "The previous session request expired. Start a new one."
 #: src/features/session-global-search-preview.tsx:32
 msgid "The requested conversation did not start"
 msgstr "The requested conversation did not start"
+
+#: src/features/session-tags-editor.tsx:355
+msgid "The session's directory no longer exists; archive it when you are done with it"
+msgstr "The session's directory no longer exists; archive it when you are done with it"
 
 #: src/features/session-composer.tsx:358
 msgid "The terminal's input box holds unsent text ({unsent}), so the dialog cannot be answered. Delete it in the terminal, then try again."
@@ -7188,7 +7227,7 @@ msgstr "This computer reads and writes sessions and tickets through the local en
 #~ msgid "This computer reads and writes sessions and tickets through the local Runtime directly; there is nothing to pair here."
 #~ msgstr "This computer reads and writes sessions and tickets through the local Runtime directly; there is nothing to pair here."
 
-#: src/features/session-detail-notices.tsx:42
+#: src/features/session-detail-notices.tsx:47
 msgid "This conversation is read-only."
 msgstr "This conversation is read-only."
 
@@ -7267,6 +7306,10 @@ msgstr "This session has uncommitted changes; {who} starts without them"
 #: src/features/session-spawn-card.tsx:419
 msgid "this session's commit"
 msgstr "this session's commit"
+
+#: src/features/session-detail-notices.tsx:46
+msgid "This session's directory was deleted, so it cannot continue here. Start a new session in the current repository."
+msgstr "This session's directory was deleted, so it cannot continue here. Start a new session in the current repository."
 
 #: src/features/session-focus.tsx:50
 #~ msgid "This session's tmux session ({name}) is not shown in any WezTerm tab, so there is nowhere to switch to"
@@ -7569,7 +7612,7 @@ msgstr "Turn {turns}"
 msgid "Turn finished: review before sending"
 msgstr "Turn finished: review before sending"
 
-#: src/features/session-detail-parts.tsx:94
+#: src/features/session-detail-parts.tsx:95
 #: src/features/session-send.ts:398
 msgid "Turn interrupted"
 msgstr "Turn interrupted"
@@ -7687,12 +7730,12 @@ msgid "Untracked"
 msgstr "Untracked"
 
 #: src/features/session-tag-filter.tsx:123
-#: src/features/session-tags-editor.tsx:367
+#: src/features/session-tags-editor.tsx:386
 msgid "Update failed"
 msgstr "Update failed"
 
 #: src/features/session-tag-filter.tsx:122
-#: src/features/session-tags-editor.tsx:367
+#: src/features/session-tags-editor.tsx:386
 msgid "Update pending"
 msgstr "Update pending"
 

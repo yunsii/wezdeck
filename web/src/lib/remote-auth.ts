@@ -25,6 +25,7 @@ export const OPEN_ACTIONS = new Set([
   'agent.profile.settings',
   'repo.agent.set',
   'repo.look.set',
+  'repo.retire',
   'session.restart',
   'session.delete',
   'session.order',

@@ -120,7 +120,7 @@ func listRepos() (any, error) {
 		}
 		repos[i].Look = repoLookOf(repos[i].Root, repos[i].Label)
 	}
-	return map[string]any{"v": 1, "ok": true, "repos": repos, "settings_error": settingsErr != nil}, nil
+	return map[string]any{"v": 1, "ok": true, "repos": repos, "gone_repos": goneRepos(), "settings_error": settingsErr != nil}, nil
 }
 
 func validateNewSessionAgent(profile string, debugUnavailable bool) error {

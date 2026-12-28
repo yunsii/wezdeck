@@ -51,6 +51,8 @@ export type SessionCard = {
   worktree?: string
   /** The workstation's one-line purpose (git branch description). */
   worktree_description?: string
+  /** the checkout was deleted or moved (host checkout_gone.go) */
+  checkout_gone?: boolean
   tmux_session?: string
   /** no tmux client currently shows this session */
   detached?: boolean

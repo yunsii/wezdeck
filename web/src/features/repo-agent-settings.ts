@@ -13,12 +13,16 @@ export type Repository = {
   look?: RepoLook
 }
 
+/** deleted from disk, with sessions still listed (host checkout_gone.go) */
+export type GoneRepository = { root: string; label: string; sessions: number }
+
 export function useRepositories() {
   return useQuery({
     queryKey: ['remote', 'repos'],
     queryFn: async () =>
       (await hostRead('repos', {})) as {
         repos: Array<Repository>
+        gone_repos?: Array<GoneRepository> | null
         settings_error?: boolean
       },
     staleTime: 0,

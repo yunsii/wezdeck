@@ -16,7 +16,7 @@ const SHAPES = [
   'src/features/session-delete-state.ts',
   'src/lib/session-cache.ts',
 ]
-const RECORDED = { version: 'v1', fingerprint: 'b73c9d9555f712ee' }
+const RECORDED = { version: 'v1', fingerprint: '550ded87266302d9' }
 
 const code = (file: string) =>
   readFileSync(join(import.meta.dirname, '..', file), 'utf8')

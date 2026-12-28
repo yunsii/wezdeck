@@ -29,26 +29,36 @@ import (
 // Resolve the checkout from a live session. The browser never supplies a
 // filesystem path, socket, or terminal command.
 func sessionGroupTarget(id string) (attention.Entry, string, string, error) {
-	if !attention.SessionIDPattern.MatchString(id) {
-		return attention.Entry{}, "", "", errors.New("invalid session id")
-	}
-	entries, err := liveSessions()
+	entry, cwd, err := sessionAgentPane(id)
 	if err != nil {
 		return attention.Entry{}, "", "", err
-	}
-	entry, ok := entries[id]
-	if !ok || entry.RestartPending {
-		return attention.Entry{}, "", "", errors.New("session not found")
-	}
-	_, cwd, command, _, profile, alive := paneState(entry)
-	if !alive || !isAgentPane(command, entry) || !paneOwnsSessionAgent(command, profile, entry.AgentName) {
-		return attention.Entry{}, "", "", errors.New("the session no longer owns its pane")
 	}
 	_, repo, tree := gitRepoMeta(cwd)
 	if repo == "" || tree == "" {
 		return attention.Entry{}, "", "", errors.New("session checkout unavailable")
 	}
 	return entry, repo, tree, nil
+}
+
+// sessionAgentPane: the live session and its pane's cwd, while its own agent
+// still runs there.
+func sessionAgentPane(id string) (attention.Entry, string, error) {
+	if !attention.SessionIDPattern.MatchString(id) {
+		return attention.Entry{}, "", errors.New("invalid session id")
+	}
+	entries, err := liveSessions()
+	if err != nil {
+		return attention.Entry{}, "", err
+	}
+	entry, ok := entries[id]
+	if !ok || entry.RestartPending {
+		return attention.Entry{}, "", errors.New("session not found")
+	}
+	_, cwd, command, _, profile, alive := paneState(entry)
+	if !alive || !isAgentPane(command, entry) || !paneOwnsSessionAgent(command, profile, entry.AgentName) {
+		return attention.Entry{}, "", errors.New("the session no longer owns its pane")
+	}
+	return entry, cwd, nil
 }
 
 // Auto dormancy ends the agent and leaves its pane on a shell marked
@@ -71,7 +81,7 @@ func dormantSessionTarget(id string) (attention.Entry, string, string, bool) {
 		paneHasAgentProcess(entry.TmuxSocket, entry.TmuxPane) {
 		return attention.Entry{}, "", "", false
 	}
-	_, repo, tree := gitRepoMeta(parts[3])
+	_, repo, tree, _ := sessionCheckoutMeta(parts[3])
 	if repo == "" || tree == "" {
 		return attention.Entry{}, "", "", false
 	}
@@ -79,8 +89,13 @@ func dormantSessionTarget(id string) (attention.Entry, string, string, bool) {
 }
 
 func sessionDeleteTarget(id string) (attention.Entry, string, string, bool, error) {
-	entry, repo, tree, err := sessionGroupTarget(id)
+	entry, cwd, err := sessionAgentPane(id)
 	if err == nil {
+		// a deleted checkout must not keep its session from being archived
+		_, repo, tree, _ := sessionCheckoutMeta(cwd)
+		if repo == "" || tree == "" {
+			return attention.Entry{}, "", "", false, errors.New("session checkout unavailable")
+		}
 		return entry, repo, tree, false, nil
 	}
 	if entry, repo, tree, ok := dormantSessionTarget(id); ok {
@@ -288,8 +303,17 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 	defer releaseSessionWorktree(tree)
 	phases.mark("target")
 
-	if err := rememberSessionRepo(repo); err != nil {
-		hostlog.Logf("session_repo_remember", "repo=%q outcome=failed err=%q", repo, err)
+	gone := pathGone(tree)
+	if gone && (request.DiscardTree || request.OnlyIfRemovable) {
+		if request.OnlyIfRemovable {
+			return recycleSkipped(request.ID, "checkout_gone"), nil
+		}
+		return nil, errors.New("the worktree is already gone")
+	}
+	if !pathGone(repo) {
+		if err := rememberSessionRepo(repo); err != nil {
+			hostlog.Logf("session_repo_remember", "repo=%q outcome=failed err=%q", repo, err)
+		}
 	}
 	// A pane can now host a different conversation even while the old row
 	// remains active in attention.json. Never kill the new conversation.
@@ -335,7 +359,7 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 	}
 	var before closedCheckoutSnapshot
 	safety := ""
-	if !request.KeepWorktree {
+	if !request.KeepWorktree && !gone {
 		safety = closedSessionCheckoutSafety(request.ID, repo, tree)
 		phases.mark("safety")
 	}
@@ -389,6 +413,8 @@ func deleteGroupedSession(args json.RawMessage) (any, error) {
 	started := time.Now()
 	reclaim := "kept"
 	switch {
+	case gone:
+		reclaim = "checkout_gone"
 	case request.DiscardTree:
 		waitForWorktreeRelease(tree, 2*time.Second)
 		phases.mark("release_wait")

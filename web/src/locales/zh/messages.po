@@ -26,6 +26,10 @@ msgstr "，"
 msgid "· summary"
 msgstr "· 摘要"
 
+#: src/features/me-repositories-gone.tsx:114
+msgid "“{label}” no longer exists on this computer. This closes the terminals of all its sessions, including any agent still running. Conversations stay searchable for up to 30 days. No files are deleted."
+msgstr "「{label}」在这台电脑上已经不存在。归档会关闭它所有会话的终端，包括还在运行的智能体。对话 30 天内仍可搜索。不会删除任何文件。"
+
 #: src/features/session-delete.tsx:171
 #~ msgid "“{title}” has commits not confirmed on the default branch. Delete the session and worktree anyway? Those commits stay on the local branch, and the conversation history is kept."
 #~ msgstr "「{title}」有尚未确认进入默认分支的提交。仍要删除会话和工作树吗？本地分支和会话记录会保留，但这些提交可能尚未交付。"
@@ -443,7 +447,7 @@ msgstr "跨仓拆单提案已生成，等待你的审批。"
 msgid "A new conversation is starting in this agent"
 msgstr "正在当前智能体中开始新对话"
 
-#: src/features/session-tags-editor.tsx:361
+#: src/features/session-tags-editor.tsx:380
 msgid "A newer agent is installed ({versions}); the session restarts on it once idle"
 msgstr "已安装更新版本的智能体（{versions}），会话空闲后会自动重启到新版本"
 
@@ -579,7 +583,7 @@ msgstr "智能体并发峰值"
 msgid "Agent defaults"
 msgstr "智能体默认值"
 
-#: src/features/me-repositories.tsx:257
+#: src/features/me-repositories.tsx:258
 msgid "Agent for selected repositories"
 msgstr "所选仓库的智能体"
 
@@ -788,7 +792,7 @@ msgstr "应用内计划"
 msgid "Applies to new conversations. Resuming a conversation keeps the mode it started with."
 msgstr "对新对话生效；恢复已有对话时沿用它开始时的模式。"
 
-#: src/features/me-repositories.tsx:276
+#: src/features/me-repositories.tsx:277
 msgid "Apply to selected"
 msgstr "应用到所选仓库"
 
@@ -863,6 +867,16 @@ msgstr "归档“{title}”？这会关闭智能体窗格。符合条件且已�
 msgid "Archive “{title}”? This removes it from the session list. The conversation remains searchable for up to 30 days while its transcript exists."
 msgstr "归档“{title}”？这会将它从会话列表移除。只要对话记录仍在，接下来 30 天内可通过搜索找回。"
 
+#: src/features/me-repositories-gone.tsx:89
+#: src/features/me-repositories-gone.tsx:96
+#: src/features/me-repositories-gone.tsx:138
+msgid "Archive all"
+msgstr "归档全部"
+
+#: src/features/me-repositories-gone.tsx:106
+msgid "Archive all sessions?"
+msgstr "归档全部会话？"
+
 #: src/features/repo-links.tsx:424
 #~ msgid "Archive and remove checkouts you no longer use to free slots. The limit is set by WEZDECK_REPO_WORKTREE_LIMIT on the host."
 #~ msgstr ""
@@ -876,6 +890,10 @@ msgstr "归档会话"
 #: src/features/me-autotitle.tsx:170
 msgid "Archived"
 msgstr "已归档"
+
+#: src/features/me-repositories-gone.tsx:42
+msgid "Archived {archived}; {failed} could not be archived."
+msgstr "已归档 {archived} 个，{failed} 个没能归档。"
 
 #: src/features/console-collab.tsx:250
 msgid "Archived ticket"
@@ -1017,7 +1035,7 @@ msgstr "自动"
 msgid "Automatic refresh"
 msgstr "自动刷新"
 
-#: src/features/session-tags-editor.tsx:358
+#: src/features/session-tags-editor.tsx:377
 msgid "Automatic update restart failed: {failed}"
 msgstr "自动升级重启失败：{failed}"
 
@@ -1042,8 +1060,8 @@ msgstr "剩余"
 msgid "Available on this computer only"
 msgstr "仅可在本机打开终端"
 
-#: src/features/me-repositories.tsx:118
 #: src/features/me-repositories.tsx:119
+#: src/features/me-repositories.tsx:120
 #: src/features/me-repository-look.tsx:111
 msgid "Avatar"
 msgstr "头像"
@@ -1242,6 +1260,7 @@ msgstr "取消"
 #: src/features/code-review.tsx:245
 #: src/features/code-review.tsx:290
 #: src/features/disk-reclaim-control.tsx:276
+#: src/features/me-repositories-gone.tsx:128
 #: src/features/sent-history-row.tsx:189
 #: src/features/session-delete.tsx:275
 #: src/features/session-follow-up.tsx:92
@@ -1981,7 +2000,7 @@ msgstr "无法读取智能体配置。"
 msgid "Could not read auto-title status."
 msgstr "无法读取自动标题状态。"
 
-#: src/features/me-repositories.tsx:228
+#: src/features/me-repositories.tsx:229
 msgid "Could not read repositories."
 msgstr "无法读取仓库列表。"
 
@@ -2196,7 +2215,7 @@ msgstr "默认 · {defaultLabel}"
 msgid "Default ({defaultBackend})"
 msgstr "默认 ({defaultBackend})"
 
-#: src/features/me-repositories.tsx:154
+#: src/features/me-repositories.tsx:155
 msgid "Default agent"
 msgstr "默认智能体"
 
@@ -2246,6 +2265,10 @@ msgstr "删除评论"
 #: src/features/session-tag-filter.tsx:462
 msgid "Delete tag"
 msgstr "删除标签"
+
+#: src/features/me-repositories-gone.tsx:61
+msgid "Deleted from disk"
+msgstr "目录已删除的仓库"
 
 #: src/features/session-new-job.tsx:179
 #~ msgid "Deliver first message"
@@ -2368,6 +2391,10 @@ msgstr "直接输入占比"
 msgid "Directory"
 msgstr "目录"
 
+#: src/features/session-tags-editor.tsx:358
+msgid "Directory deleted"
+msgstr "目录已删除"
+
 #: src/features/me-notifications.tsx:428
 msgid "Disable on this device"
 msgstr "在此设备上关闭"
@@ -2380,7 +2407,7 @@ msgstr "停用此智能体"
 #: src/features/me-agents.tsx:45
 #: src/features/me-agents.tsx:231
 #: src/features/me-autotitle.tsx:433
-#: src/features/me-repositories.tsx:78
+#: src/features/me-repositories.tsx:79
 msgid "Disabled"
 msgstr "已停用"
 
@@ -2466,11 +2493,11 @@ msgstr "已处理完。改动还没进主线，没有回收"
 msgid "Done. The worktree is recycled in 10 seconds"
 msgstr "已处理完，10 秒后回收工作树"
 
-#: src/features/session-detail-notices.tsx:46
+#: src/features/session-detail-notices.tsx:51
 msgid "Dormant (resource pressure: {dormantReason}). Sending a message starts it."
 msgstr "休眠中（资源紧张：{dormantReason}）。发消息时自动启动。"
 
-#: src/features/session-detail-notices.tsx:47
+#: src/features/session-detail-notices.tsx:52
 msgid "Dormant (since the host restarted). Sending a message starts it."
 msgstr "休眠中（主机重启后未启动）。发消息时自动启动。"
 
@@ -4027,7 +4054,7 @@ msgstr "在此组新建会话"
 msgid "New session title"
 msgstr "新的会话标题"
 
-#: src/features/me-repositories.tsx:238
+#: src/features/me-repositories.tsx:239
 msgid "New sessions use each repository's agent, or the system default when none is set."
 msgstr "新会话使用仓库默认智能体；未设置时使用系统默认。"
 
@@ -4252,7 +4279,7 @@ msgstr "暂无最近的连接结果"
 msgid "No report has been generated for this period."
 msgstr "此期间尚未生成报告。"
 
-#: src/features/me-repositories.tsx:308
+#: src/features/me-repositories.tsx:313
 msgid "No repositories yet"
 msgstr "暂无仓库"
 
@@ -4642,8 +4669,8 @@ msgid "Open session"
 msgstr "打开会话"
 
 #: src/features/session-composer.tsx:373
-#: src/features/session-detail-notices.tsx:74
-#: src/features/session-detail-parts.tsx:115
+#: src/features/session-detail-notices.tsx:79
+#: src/features/session-detail-parts.tsx:116
 msgid "Open settings"
 msgstr "去设置"
 
@@ -5503,7 +5530,7 @@ msgstr "仓库"
 msgid "Repository"
 msgstr "仓库"
 
-#: src/features/me-repositories.tsx:234
+#: src/features/me-repositories.tsx:235
 msgid "Repository agent settings could not be read on the host. Saving is unavailable."
 msgstr "无法读取主机上的仓库智能体设置，暂时无法保存。"
 
@@ -5515,7 +5542,7 @@ msgstr "无法读取主机上的仓库智能体设置，暂时无法保存。"
 msgid "Repository agent settings could not be read. Select an agent explicitly."
 msgstr "仓库智能体设置无法读取，请明确选择智能体。"
 
-#: src/features/me-repositories.tsx:146
+#: src/features/me-repositories.tsx:147
 #: src/features/session-new-panels.tsx:81
 #: src/features/session-new-panels.tsx:82
 msgid "Repository default"
@@ -6089,11 +6116,11 @@ msgstr "最近活动"
 msgid "Select a target repository first."
 msgstr "请先选择目标仓库。"
 
-#: src/features/me-repositories.tsx:254
+#: src/features/me-repositories.tsx:255
 msgid "Select all"
 msgstr "全选"
 
-#: src/features/me-repositories.tsx:107
+#: src/features/me-repositories.tsx:108
 msgid "Select repository"
 msgstr "选择仓库"
 
@@ -6173,7 +6200,7 @@ msgstr "本轮完成后自动发送"
 msgid "Sending action…"
 msgstr "正在发送操作……"
 
-#: src/features/session-detail-parts.tsx:90
+#: src/features/session-detail-parts.tsx:91
 msgid "Sending interrupt…"
 msgstr "正在中断…"
 
@@ -6302,9 +6329,17 @@ msgctxt "nav"
 msgid "Sessions"
 msgstr "会话"
 
+#: src/features/me-repositories-gone.tsx:43
+msgid "Sessions archived"
+msgstr "会话已归档"
+
 #: src/features/session-list.tsx:351
 msgid "Sessions come over the remote link, and this device is not paired yet. On the host run scripts/dev/install-remote-relay.sh --pair and open the link here."
 msgstr "会话通过远程链接读取，这台设备还没配对。在主机上运行 scripts/dev/install-remote-relay.sh --pair，在这里打开生成的链接。"
+
+#: src/features/me-repositories-gone.tsx:81
+msgid "Sessions left: {count}"
+msgstr "还有 {count} 个会话"
 
 #: src/features/console-diagnostics.tsx:225
 #: src/features/console-me.tsx:466
@@ -6481,7 +6516,7 @@ msgid "Some numbers are missing: {missing}"
 msgstr "部分数据没拿到：{missing}"
 
 #: src/features/session-composer.tsx:351
-#: src/features/session-detail-parts.tsx:99
+#: src/features/session-detail-parts.tsx:100
 msgid "Someone just used the desk; sending in {retryIn}s…"
 msgstr "终端刚有输入，{retryIn} 秒后自动重发…"
 
@@ -6817,14 +6852,14 @@ msgstr "系统盘、WSL 磁盘、内存、交换空间或持续的 CPU 高负载
 #: src/features/console-me.tsx:241
 #: src/features/me-agents.tsx:196
 #: src/features/me-agents.tsx:198
-#: src/features/me-repositories.tsx:147
-#: src/features/me-repositories.tsx:163
-#: src/features/me-repositories.tsx:264
+#: src/features/me-repositories.tsx:148
+#: src/features/me-repositories.tsx:164
+#: src/features/me-repositories.tsx:265
 #: src/features/session-new-panels.tsx:348
 msgid "System default"
 msgstr "系统默认"
 
-#: src/features/me-repositories.tsx:164
+#: src/features/me-repositories.tsx:165
 msgid "System default unavailable"
 msgstr "系统默认不可用"
 
@@ -7010,7 +7045,7 @@ msgstr "智能体在问你（第 {number}/{total} 题）"
 msgid "The agent is looking · {seconds}s"
 msgstr "agent 正在找 · {seconds} 秒"
 
-#: src/features/session-detail-notices.tsx:44
+#: src/features/session-detail-notices.tsx:49
 msgid "The agent is no longer running in this terminal. Sending a message starts it."
 msgstr "这个终端里的 agent 已经退出。发消息时自动启动。"
 
@@ -7030,7 +7065,7 @@ msgstr "agent 搜索失败"
 msgid "The agent search for “{q}” failed"
 msgstr "agent 没能完成查找「{q}」"
 
-#: src/features/session-tags-editor.tsx:360
+#: src/features/session-tags-editor.tsx:379
 msgid "The agent started without output-rate telemetry; the session restarts with it once idle"
 msgstr "智能体启动时没接上输出速率采集，会话空闲后会自动重启补上"
 
@@ -7102,6 +7137,10 @@ msgstr "上一个会话请求已过期，请重新开始。"
 #: src/features/session-global-search-preview.tsx:32
 msgid "The requested conversation did not start"
 msgstr "所选会话未能启动"
+
+#: src/features/session-tags-editor.tsx:355
+msgid "The session's directory no longer exists; archive it when you are done with it"
+msgstr "这个会话的目录已经不存在；不再需要时归档它"
 
 #: src/features/session-composer.tsx:358
 msgid "The terminal's input box holds unsent text ({unsent}), so the dialog cannot be answered. Delete it in the terminal, then try again."
@@ -7181,7 +7220,7 @@ msgstr "这台电脑直接通过本机入口读写会话和工单，不需要配
 #~ msgid "This computer reads and writes sessions and tickets through the local Runtime directly; there is nothing to pair here."
 #~ msgstr "这台电脑直接通过本地 Runtime 读写会话和工单，不需要配对。"
 
-#: src/features/session-detail-notices.tsx:42
+#: src/features/session-detail-notices.tsx:47
 msgid "This conversation is read-only."
 msgstr "此会话仅供查看。"
 
@@ -7256,6 +7295,10 @@ msgstr "当前会话有未提交的改动，{who} 看不到这些改动"
 #: src/features/session-spawn-card.tsx:419
 msgid "this session's commit"
 msgstr "当前会话的提交"
+
+#: src/features/session-detail-notices.tsx:46
+msgid "This session's directory was deleted, so it cannot continue here. Start a new session in the current repository."
+msgstr "这个会话的目录已删除，不能在这里继续。请到现在的仓库里新建会话。"
 
 #: src/features/session-focus.tsx:50
 #~ msgid "This session's tmux session ({name}) is not shown in any WezTerm tab, so there is nowhere to switch to"
@@ -7558,7 +7601,7 @@ msgstr "第 {turns} 轮"
 msgid "Turn finished: review before sending"
 msgstr "本轮已完成，请确认后发送"
 
-#: src/features/session-detail-parts.tsx:94
+#: src/features/session-detail-parts.tsx:95
 #: src/features/session-send.ts:398
 msgid "Turn interrupted"
 msgstr "已中断"
@@ -7676,12 +7719,12 @@ msgid "Untracked"
 msgstr "未跟踪"
 
 #: src/features/session-tag-filter.tsx:123
-#: src/features/session-tags-editor.tsx:367
+#: src/features/session-tags-editor.tsx:386
 msgid "Update failed"
 msgstr "升级失败"
 
 #: src/features/session-tag-filter.tsx:122
-#: src/features/session-tags-editor.tsx:367
+#: src/features/session-tags-editor.tsx:386
 msgid "Update pending"
 msgstr "可升级"
 

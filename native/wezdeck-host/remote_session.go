@@ -231,7 +231,11 @@ func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error
 	tCards := time.Now()
 	now := time.Now()
 	cards := []sessionCard{}
-	gitCache := map[string][3]string{} // cwd → repo, repoRoot, worktree
+	type repoMeta struct {
+		repo, root, tree string
+		gone             bool
+	}
+	gitCache := map[string]repoMeta{} // by cwd
 	deskBySock := map[string]map[string]int64{}
 	visits := worktreeVisits()
 	aliases := parseRepoAliases(repoAliasSpec())
@@ -298,13 +302,12 @@ func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error
 		if e.TmuxSession != "" {
 			card.Detached = !p.attached
 		}
-		if meta, ok := gitCache[cwd]; ok {
-			card.Repo, card.RepoRoot, card.Worktree = meta[0], meta[1], meta[2]
-		} else {
-			repo, root, wt := gitRepoMeta(cwd)
-			gitCache[cwd] = [3]string{repo, root, wt}
-			card.Repo, card.RepoRoot, card.Worktree = repo, root, wt
+		meta, ok := gitCache[cwd]
+		if !ok {
+			meta.repo, meta.root, meta.tree, meta.gone = sessionCheckoutMeta(cwd)
+			gitCache[cwd] = meta
 		}
+		card.Repo, card.RepoRoot, card.Worktree, card.CheckoutGone = meta.repo, meta.root, meta.tree, meta.gone && paneCheckoutGone(p.cwd)
 		if label := aliases[card.Repo]; label != "" {
 			card.RepoLabel = label
 		}
@@ -631,7 +634,10 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 		if list := repoWorktrees(cwd); len(list) > 0 {
 			out["worktrees"] = list
 		}
-		if repo, _, _ := gitRepoMeta(cwd); repo != "" {
+		if repo, _, _, gone := sessionCheckoutMeta(cwd); repo != "" {
+			if gone && paneCheckoutGone(paneSnap[e.TmuxSocket+"|"+e.TmuxPane].cwd) {
+				out["checkout_gone"] = true
+			}
 			label := repo
 			if alias := parseRepoAliases(repoAliasSpec())[repo]; alias != "" {
 				label = alias
@@ -649,7 +655,7 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 	if readOnly {
 		out["read_only"] = true
 		p := paneSnap[e.TmuxSocket+"|"+e.TmuxPane]
-		if _, profileOK := recoverProfile(p, agent); path != "" && profileOK && canRecoverSession(e, p) {
+		if _, profileOK := recoverProfile(p, agent); path != "" && profileOK && out["checkout_gone"] == nil && canRecoverSession(e, p) {
 			out["can_recover"] = true
 			// dormant: the page shows 休眠中 and keeps the composer open; a
 			// sent message resumes it (resumeDormantForSend), 恢复 too

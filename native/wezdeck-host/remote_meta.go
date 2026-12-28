@@ -76,7 +76,7 @@ func sessionMetaWithPanePermission(e attention.Entry, path, agent string, t *tra
 	location := metaGroup{Name: "location"}
 	location.add("cwd", cwd)
 	if cwd != "" {
-		repo, root, worktree := gitRepoMeta(cwd)
+		repo, root, worktree, _ := sessionCheckoutMeta(cwd)
 		location.add("repo", repo)
 		location.add("repo_root", root)
 		if worktree != "" && worktree != root {

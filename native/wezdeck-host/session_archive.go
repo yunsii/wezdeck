@@ -68,7 +68,7 @@ func restoredShellTranscript(r attention.Recent, panes map[string]tmuxPaneSnap) 
 }
 
 func restoredShellCard(r attention.Recent, path, agent, cwd string) sessionCard {
-	repo, root, tree := gitRepoMeta(cwd)
+	repo, root, tree, gone := sessionCheckoutMeta(cwd)
 	activity := lastTurnAt(path, agent)
 	timeSource := "transcript_turn"
 	if activity == 0 {
@@ -80,7 +80,7 @@ func restoredShellCard(r attention.Recent, path, agent, cwd string) sessionCard 
 		Window: r.WindowName, Branch: r.GitBranch, Status: "idle", Agent: agent,
 		Transcript: true, LastPrompt: r.LastUserPrompt, TS: activity, TimeSource: timeSource,
 		OrderAt: activity, OrderSource: timeSource, DeskIdleS: -1,
-		Cwd: cwd, Repo: repo, RepoRoot: root, Worktree: tree, TmuxSession: r.TmuxSession,
+		Cwd: cwd, Repo: repo, RepoRoot: root, Worktree: tree, CheckoutGone: gone, TmuxSession: r.TmuxSession,
 	}
 }
 

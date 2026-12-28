@@ -132,6 +132,7 @@ export function SessionRow({
                 session.upgrade,
                 session.inbox,
                 place,
+                session.checkout_gone,
               ),
             )}
           >
@@ -170,6 +171,7 @@ export function SessionRow({
               upgrade={session.upgrade}
               inbox={session.inbox}
               place={place}
+              gone={session.checkout_gone}
             />
           </span>
         </Link>

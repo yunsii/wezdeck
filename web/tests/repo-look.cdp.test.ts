@@ -2,6 +2,7 @@
 // covers: web/src/features/me-repository-look.tsx web/src/features/me-repositories.tsx
 // covers: web/src/features/repo-looks.ts web/src/features/session-row-lead.tsx
 // covers: native/wezdeck-host/repo_look_write.go
+// covers: web/src/features/me-repositories-gone.tsx native/wezdeck-host/checkout_gone.go
 import { writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -156,6 +157,113 @@ it('edits a repository avatar from 我的 › 仓库', async () => {
     await expect.poll(() => sheet.count()).toBe(0)
     expect(writes.at(-1)).toMatchObject({ icon: 'auto' })
     await expect.poll(() => avatar.locator('img').count()).toBe(0)
+  } finally {
+    await context.close()
+    await browser.close()
+  }
+}, 60_000)
+
+// 我的 › 仓库: a repository deleted from disk is listed apart with what is
+// left of it; 归档全部 asks first, and the repository goes with its sessions
+// (a mocked host: checkout_gone_test.go covers the real archive)
+it('archives what is left of a deleted repository', async () => {
+  const browser = await chromium.launch()
+  const { context, page } = await pageWithProfiles(browser, 390)
+  const writes: Array<Record<string, unknown>> = []
+  try {
+    await context.route('**/api/v1/remote/{repos,repo.retire}*', (route) => {
+      const url = new URL(route.request().url())
+      const json = (body: unknown) =>
+        route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          headers: { 'access-control-allow-origin': '*' },
+          body: JSON.stringify(body),
+        })
+      if (url.pathname.endsWith('/repo.retire')) {
+        writes.push(route.request().postDataJSON() as Record<string, unknown>)
+        return json({ v: 1, ok: true, archived: 3, failed: 0 })
+      }
+      return json({
+        v: 1,
+        ok: true,
+        repos: [{ root: '/home/test/example', label: 'example' }],
+        gone_repos: writes.length
+          ? null
+          : [{ root: '/home/test/forge', label: 'forge', sessions: 3 }],
+      })
+    })
+    await page.goto(`${base}/zh/console/me/repositories`)
+    const gone = page.getByTestId('gone-repositories')
+    await gone.waitFor()
+    await hydrated(page)
+    expect(await gone.innerText()).toContain('还有 3 个会话')
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true)
+
+    // keyboard: open, cancel writes nothing
+    const ask = gone.getByRole('button', { name: 'forge · 归档全部' })
+    await ask.focus()
+    await page.keyboard.press('Enter')
+    const sheet = page.getByTestId('repo-retire-confirm')
+    await sheet.waitFor()
+    await sheet.getByRole('button', { name: '取消' }).click()
+    await expect.poll(() => sheet.count()).toBe(0)
+    expect(writes).toEqual([])
+
+    await ask.click()
+    await sheet.getByRole('button', { name: '归档全部' }).click()
+    await expect.poll(() => gone.count()).toBe(0)
+    expect(writes).toHaveLength(1)
+    expect(writes[0]).toMatchObject({ repo: '/home/test/forge', confirm: true })
+
+    // the session row keeps the repository's name (its avatar) and says why
+    // it is stuck
+    await context.route('**/api/v1/remote/sessions?*', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({
+          v: 1,
+          ok: true,
+          sessions: [
+            {
+              id: 'gone-1',
+              agent: 'agy',
+              name: 'agy',
+              title: '实现随手练功能',
+              window: 'w',
+              cwd: '/home/test/.worktrees/forge/session-112d3efa8805b80c',
+              branch: 'dev/session-112d3efa8805b80c',
+              status: 'done',
+              last_prompt: 'hi',
+              ts: Date.now(),
+              transcript: true,
+              desk_idle_s: -1,
+              background: [],
+              repo: 'forge',
+              repo_root: '/home/test/forge',
+              worktree: '/home/test/.worktrees/forge/session-112d3efa8805b80c',
+              checkout_gone: true,
+              inbox: { in: true },
+            },
+          ],
+        }),
+      }),
+    )
+    await page.goto(`${base}/zh/console/sessions`)
+    const row = page.locator('[data-session="gone-1"]')
+    await row.waitFor()
+    expect(await row.getByTestId('session-gone-tag').innerText()).toBe(
+      '目录已删除',
+    )
+    expect(await row.getByTestId('repo-avatar').getAttribute('data-repo')).toBe(
+      'forge',
+    )
   } finally {
     await context.close()
     await browser.close()

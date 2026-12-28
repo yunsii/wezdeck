@@ -81,6 +81,7 @@ export function SessionComposerNotices({
       {readOnly ? (
         <SessionInputUnavailable
           resumable={data?.can_recover === true && deviceState === 'approved'}
+          gone={data?.checkout_gone === true}
           dormant={data?.dormant === true}
           dormantReason={data?.dormant_reason}
         />

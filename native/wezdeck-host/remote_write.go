@@ -154,6 +154,8 @@ func runWriteAction(action string, args json.RawMessage, via, device string, cli
 		result, err = setRepoAgentProfile(args)
 	case "repo.look.set":
 		result, err = setRepoLook(args)
+	case "repo.retire":
+		result, err = retireRepo(args)
 	case "session.order":
 		result, err = writeChatOrder(args)
 	case "session.tags.update":

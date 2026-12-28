@@ -10,6 +10,7 @@ import { AgentAvatar } from './agent-avatar'
 import { agentProfileLabel, useAgentProfiles } from './agent-profiles'
 import type { AgentProfile } from './agent-profiles'
 import { useDeviceState } from './device-state'
+import { GoneRepositories } from './me-repositories-gone'
 import { RepoLookSheet } from './me-repository-look'
 import { RepoLeadAvatar } from './session-row-lead'
 import { useRepositories } from './repo-agent-settings'
@@ -304,6 +305,10 @@ export function RepositoriesPage() {
         ))}
       </ul>
       {repos.isLoading ? <RepoRowsSkeleton /> : null}
+      <GoneRepositories
+        repos={repos.data?.gone_repos ?? []}
+        writable={device.state === 'approved'}
+      />
       {repos.data?.repos.length === 0 ? (
         <p className="px-3 py-4 text-caption text-brand-muted">{t`No repositories yet`}</p>
       ) : null}

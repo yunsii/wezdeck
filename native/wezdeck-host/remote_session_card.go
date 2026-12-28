@@ -42,12 +42,14 @@ type sessionCard struct {
 	RepoRoot            string             `json:"repo_root,omitempty"`
 	Worktree            string             `json:"worktree,omitempty"`
 	WorktreeDescription string             `json:"worktree_description,omitempty"`
-	TmuxSession         string             `json:"tmux_session,omitempty"`
-	TmuxPane            string             `json:"tmux_pane,omitempty"`
-	PaneIndex           int                `json:"pane_index,omitempty"`
-	PaneRole            string             `json:"pane_role,omitempty"`
-	Visited             int64              `json:"visited,omitempty"`
-	AgentProfile        string             `json:"agent_profile,omitempty"`
+	// the checkout was deleted or moved (checkout_gone.go)
+	CheckoutGone bool   `json:"checkout_gone,omitempty"`
+	TmuxSession  string `json:"tmux_session,omitempty"`
+	TmuxPane     string `json:"tmux_pane,omitempty"`
+	PaneIndex    int    `json:"pane_index,omitempty"`
+	PaneRole     string `json:"pane_role,omitempty"`
+	Visited      int64  `json:"visited,omitempty"`
+	AgentProfile string `json:"agent_profile,omitempty"`
 	// Backend: the gateway host the agent talks to when its launcher profile
 	// does not name it (codex_backend.go); empty for the official endpoint
 	Backend  string `json:"backend,omitempty"`
