@@ -150,6 +150,32 @@ run_case "$sandbox" "claude-sidechain-1" "$prefix
 assert_eq "Sidechain interrupt → running" "running" "$(status_of "$sandbox" claude-sidechain-1)"
 rm -rf "$sandbox"
 
+# The footer can sit outside an 80x24 pane, so the watcher never sees the
+# prompt at all (2026-12-29). The interrupt row alone must settle it, but only
+# a row newer than the waiting entry: an older one belongs to an earlier turn.
+run_unseen_case() {
+  local sandbox="$1" sid="$2" row_ts="$3"
+  : > "$sandbox/home/.claude/projects/enc/$sid.jsonl"
+  WEZTERM_ATTENTION_WATCHER_DISABLED=1 "$claude_adapter" waiting >/dev/null 2>&1 \
+    <<<"{\"session_id\":\"$sid\",\"hook_event_name\":\"Notification\",\"notification_type\":\"permission_prompt\",\"message\":\"Claude needs your permission\"}" || true
+  printf '%s\n' "{\"type\":\"user\",\"timestamp\":\"$row_ts\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"[Request interrupted by user for tool use]\"}]}}" \
+    > "$sandbox/home/.claude/projects/enc/$sid.jsonl"
+  printf '> \n' > "$MOCK_SCREEN"
+  WEZTERM_ATTENTION_WATCHER_MAX_S=3 "$watcher" "$sid" "42" "$socket" "wezterm_test_x_aaaaaaaaaa" "@1" "%5" "" "key-$sid"
+}
+
+sandbox="$(mktemp -d)"
+setup_sandbox "$sandbox"
+run_unseen_case "$sandbox" "claude-unseen-1" "2099-01-01T00:00:00.000Z"
+assert_eq "Esc on a prompt never seen on screen → done" "done" "$(status_of "$sandbox" claude-unseen-1)"
+rm -rf "$sandbox"
+
+sandbox="$(mktemp -d)"
+setup_sandbox "$sandbox"
+run_unseen_case "$sandbox" "claude-unseen-2" "2020-01-01T00:00:00.000Z"
+assert_eq "Interrupt older than the prompt → still waiting" "waiting" "$(status_of "$sandbox" claude-unseen-2)"
+rm -rf "$sandbox"
+
 echo
 echo "  $pass passed, $fail failed"
 (( fail == 0 ))

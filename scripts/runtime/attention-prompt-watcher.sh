@@ -230,6 +230,22 @@ consecutive_misses=0
 # laying out the modal) safely falls through to PostToolUse, which is
 # the upstream-only behaviour and matches WEZTERM_ATTENTION_WATCHER_DISABLED=1.
 anchor_ever_seen=0
+transcript_sig=""
+
+# The prompt can be dismissed without ever matching an anchor (footer outside
+# a short pane), so the interrupt row must settle the entry on its own. Parses
+# only when the transcript changed: this runs on every unseen poll.
+unseen_prompt_interrupted() {
+  local path sig waiting_ts
+  path="$(claude_transcript_path "$session_id")" || return 1
+  [[ -n "$path" && -f "$path" ]] || return 1
+  sig="$(wc -c <"$path" 2>/dev/null)"
+  [[ "$sig" != "$transcript_sig" ]] || return 1
+  transcript_sig="$sig"
+  waiting_ts="$(jq -r --arg sid "$session_id" '.entries[$sid].ts // 0' "$state_path" 2>/dev/null)"
+  [[ "$waiting_ts" =~ ^[1-9][0-9]*$ ]] || return 1
+  claude_turn_interrupted "$session_id" "$waiting_ts"
+}
 
 while :; do
   sleep "$POLL_INTERVAL_S"
@@ -296,19 +312,23 @@ while :; do
   #       refresh, option-cycle keystrokes, terminal resize echoes) can
   #       drop the footer from a single capture. Require N misses in a
   #       row before believing the prompt is gone.
+  cancel_reason=""
   if (( anchor_ever_seen == 0 )); then
-    continue
-  fi
-  consecutive_misses=$(( consecutive_misses + 1 ))
-  if (( consecutive_misses < CONSECUTIVE_MISS_THRESHOLD )); then
-    continue
+    unseen_prompt_interrupted || continue
+    cancel_reason="claude_user_interrupt"
+  else
+    consecutive_misses=$(( consecutive_misses + 1 ))
+    if (( consecutive_misses < CONSECUTIVE_MISS_THRESHOLD )); then
+      continue
+    fi
   fi
 
   # Prompt anchor stably gone.
   # Grok Ctrl+C / Claude Esc: dialog left + the turn was cancelled, but Stop
   # never fires — prefer done so the web console drops Working… immediately.
-  cancel_reason=""
-  if grok_mid_turn_cancelled "$session_id"; then
+  if [[ -n "$cancel_reason" ]]; then
+    :
+  elif grok_mid_turn_cancelled "$session_id"; then
     cancel_reason="grok_turn_cancelled"
   elif claude_turn_interrupted "$session_id"; then
     cancel_reason="claude_user_interrupt"
@@ -327,7 +347,7 @@ while :; do
          2>/dev/null; then
       runtime_log_info attention "watcher flipped waiting to done" \
         "session_id=$session_id" "tmux_pane=$tmux_pane" \
-        "reason=$cancel_reason" \
+        "reason=$cancel_reason" "anchor_seen=$anchor_ever_seen" \
         "elapsed_s=$((now_ts - start_ts))" \
         "consecutive_misses=$consecutive_misses" 2>/dev/null || true
     else

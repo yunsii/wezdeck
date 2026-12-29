@@ -278,8 +278,7 @@ func listSessionsWithTiming(includeArchived bool, timing *rpcTiming) (any, error
 			}
 			e = readOnlyEntry(e)
 		} else if sessionInterrupted(e, interrupt) {
-			e.Status = "idle"
-			e.RunningKind = ""
+			e = settleInterrupted(e)
 		} else if agentShutdown(e) {
 			e.Status = "idle" // resumed after a sleep: the exit was no turn
 		}
@@ -576,8 +575,7 @@ func sessionDetailWithTiming(args json.RawMessage, includeArchived bool, timing 
 		} else if agentShutdown(e) {
 			e.Status = "idle"
 		} else if interrupted {
-			e.Status = "idle"
-			e.RunningKind = ""
+			e = settleInterrupted(e)
 		}
 		if !readOnly && path != "" && paneAlive && !paneOwnsSessionAgent(cmd, profile, agent) {
 			path, agent = "", ""

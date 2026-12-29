@@ -127,8 +127,9 @@ func sendToSessionWithMeta(args json.RawMessage, via, device, clientOp string) (
 	// No busy guard: every agent TUI we host takes input mid-turn. Claude Code
 	// queues it and schedules it itself, Grok queues a follow-up for after the
 	// turn (`[ui].follow_up_behavior`, default "queue"), Codex steers the
-	// active turn with it. Only a pending confirmation blocks free text.
-	if e.WaitingKind != "" {
+	// active turn with it. Only a pending confirmation blocks free text; one
+	// dismissed with Esc may still be recorded as waiting.
+	if e.WaitingKind != "" && !claudeTranscriptInterrupted(e) {
 		return nil, errors.New("the agent is asking for a confirmation; answer it with the keys first")
 	}
 	if err := refuseStartupBlocked(e, a.ID, "send"); err != nil {

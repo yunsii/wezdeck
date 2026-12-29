@@ -86,3 +86,31 @@ func TestTerminalInterruptSettlesRunningClaudeTurn(t *testing.T) {
 		t.Fatal("turn resumed after the interrupt was reported settled")
 	}
 }
+
+func TestInterruptSettlesWaitingClaudePrompt(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	sid := "11111111-2222-3333-4444-666666666666"
+	dir := filepath.Join(home, ".claude", "projects", "-tmp-x")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	asked := time.Date(2026, 12, 29, 12, 33, 46, 0, time.UTC)
+	row := claudeRow("user", asked.Add(time.Minute).Format(time.RFC3339Nano), interruptText, false)
+	if err := os.WriteFile(filepath.Join(dir, sid+".jsonl"), []byte(row+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	e := attention.Entry{SessionID: sid, Status: "waiting", WaitingKind: "permission_prompt",
+		TS: asked.UnixMilli(), TurnStarted: asked.Add(-time.Minute).UnixMilli()}
+	if !sessionInterrupted(e, "") {
+		t.Fatal("Esc on a prompt left the session waiting")
+	}
+	// A background subagent can ask after the main turn was interrupted.
+	e.TS = asked.Add(2 * time.Minute).UnixMilli()
+	if sessionInterrupted(e, "") {
+		t.Fatal("an interrupt older than the prompt dismissed it")
+	}
+	if got := settleInterrupted(e); got.Status != "idle" || got.WaitingKind != "" || got.RunningKind != "" {
+		t.Fatalf("settled entry keeps its prompt: %+v", got)
+	}
+}
