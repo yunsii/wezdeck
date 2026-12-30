@@ -451,12 +451,23 @@ sub_stop="$(printf '%s' '{"conversationId":"agy-sub-1","parentConversationId":"a
 assert_eq "Agy subagent hooks leave attention state untouched" "$parent_rev" "$(jq -r '.rev // 0' "$(state_file_in "$sandbox")")"
 assert_eq "Agy subagent gets no entry" "" "$(field_for "$sandbox" "agy-sub-1" "status")"
 assert_eq "Agy parent entry survives subagent SessionStart" "done" "$(field_for "$sandbox" "agy-session-1" "status")"
+# Real agy payloads carry only rootConversationId (no parentConversationId).
+printf '%s' '{"conversationId":"agy-sub-2","rootConversationId":"agy-session-1","hookEventName":"SessionStart"}' \
+  | "$agy_adapter" pane-evict >/dev/null
+printf '%s' '{"conversationId":"agy-sub-2","rootConversationId":"agy-session-1","hookEventName":"PreInvocation","lastUserInput":"draw it"}' \
+  | "$agy_adapter" running >/dev/null
+assert_eq "Agy root-only subagent hooks leave attention state untouched" "$parent_rev" "$(jq -r '.rev // 0' "$(state_file_in "$sandbox")")"
+assert_eq "Agy root-only subagent gets no entry" "" "$(field_for "$sandbox" "agy-sub-2" "status")"
 assert_eq "Agy subagent Stop still returns stop decision" '{"decision":"stop"}' "$sub_stop"
 if grep -q 'agy subagent hook skipped' "$WEZTERM_RUNTIME_LOG_FILE" 2>/dev/null; then
   pass=$((pass+1)); echo "  ✓ Agy subagent SessionStart logs skip breadcrumb"
 else
   fail=$((fail+1)); echo "  ✗ Agy subagent SessionStart missing skip breadcrumb" >&2
 fi
+# The main conversation's own payload has rootConversationId == conversationId.
+printf '%s' '{"conversationId":"agy-session-1","rootConversationId":"agy-session-1","hookEventName":"PreInvocation","lastUserInput":"main again"}' \
+  | "$agy_adapter" running >/dev/null 2>&1 || true
+assert_eq "Agy main hook with root == self still emits" "running" "$(field_for "$sandbox" "agy-session-1" "status")"
 AGENT_HOOKS_HOME="$sandbox/home" bash "$repo_root/scripts/dev/agent-hooks.sh" install --provider agy >/dev/null
 if AGENT_HOOKS_HOME="$sandbox/home" bash "$repo_root/scripts/dev/agent-hooks.sh" check --provider agy --quiet; then
   pass=$((pass+1)); echo "  ✓ Agy agent-hooks install and check healthy"

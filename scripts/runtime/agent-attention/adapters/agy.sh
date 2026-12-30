@@ -106,7 +106,10 @@ if [[ "${WEZDECK_AGY_MANAGED:-0}" == 1 && -n "${TMUX_PANE:-}" && -n "$payload" ]
       (if has("fullyIdle") then "1" else "0" end),
       (if has("fullyIdle") then (.fullyIdle | tostring) else "" end),
       (.terminationReason // "" | tostring),
-      (.parentConversationId // "" | tostring),
+      # Real payloads (agy 2026-12-30) carry rootConversationId, which equals
+      # conversationId on the main conversation; parentConversationId never
+      # showed up, so the 2026-12-19 filter on it alone never fired.
+      ((.parentConversationId // .rootConversationId // "") | tostring),
       "_"
     ] | join("\u001f")
   ' <<<"$payload" 2>/dev/null || true)"
@@ -117,7 +120,7 @@ if [[ "${WEZDECK_AGY_MANAGED:-0}" == 1 && -n "${TMUX_PANE:-}" && -n "$payload" ]
   fi
 
   # Subagents run inside the parent's agy process, inherit its TMUX_PANE and
-  # fire every hook under their own conversationId. Emitting them made each
+  # fire every hook under their own conversationId (root/parent id = main). Emitting them made each
   # subagent SessionStart look like /clear in the pane, so the Web console
   # jumped to the subagent's chat. The parent stays running through its
   # fullyIdle=false Stop, so subagent hooks carry nothing the pane needs.
