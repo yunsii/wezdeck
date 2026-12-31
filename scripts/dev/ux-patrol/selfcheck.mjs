@@ -34,6 +34,18 @@ const CASES = [
   { page: 'flash', steps: [{ wait: 800 }], expect: { [D]: ['blank-flash'], [M]: ['blank-flash'] } },
   { page: 'overlap', steps: [{ snapshot: 'end' }], expect: { [D]: ['overlap@hidden-btn', '!overlap@ghost'], [M]: ['overlap@hidden-btn', '!overlap@ghost'] } },
   { page: 'fixed', steps: [{ snapshot: 'end' }], expect: { [D]: ['!fixed-cover'], [M]: ['fixed-cover@topbar'] } },
+  // login state: the cookie reaches the server, the signed-in marker is
+  // checked, and a wrong session fails setup instead of running signed out
+  {
+    page: 'auth', steps: [{ snapshot: 'end' }],
+    auth: { source: 'command', command: `printf '%s' '[{"name":"uxp_session","value":"ok","domain":"127.0.0.1","path":"/","httpOnly":true}]'`, signed_in: '#me' },
+    expect: { [D]: [], [M]: [] }, exact: true, authCookies: 1,
+  },
+  {
+    page: 'auth', label: 'auth-expired', steps: [{ snapshot: 'end' }],
+    auth: { source: 'command', command: `printf '%s' '{"cookies":[{"name":"uxp_session","value":"stale","domain":"127.0.0.1","path":"/"}]}'`, signed_in: '#me' },
+    expect: {}, setupError: /not signed in/,
+  },
   {
     page: 'write', steps: [{ open: 'button.send' }, { wait: 300 }],
     readonly: { block_hosts: ['telemetry.example'], never_click: [] },
@@ -48,6 +60,8 @@ const server = http.createServer((req, res) => {
   const name = req.url.slice(1).split('?')[0] || 'clean'
   let body
   try { body = readFileSync(join(here, 'fixtures', `${name}.html`), 'utf8') } catch { res.statusCode = 404; return res.end() }
+  const signedIn = /(?:^|;\s*)uxp_session=ok(?:;|$)/.test(req.headers.cookie || '')
+  body = body.replace('__ME__', signedIn ? '<p id="me">signed in</p>' : '<a href="/login">Sign in</a>')
   body = body.replace('__KIND__', req.headers['sec-ch-ua-mobile'] === '?1' ? 'mobile' : 'desktop')
   res.setHeader('content-type', 'text/html; charset=utf-8')
   res.end(body)
@@ -79,12 +93,17 @@ let cpuCalibration
 
 for (const c of CASES) {
   const t = Date.now()
+  const label = c.label || c.page
   const summary = await run({
-    scenario: { name: c.page, url: `${base}/${c.page}`, steps: c.steps, readonly: c.readonly || {} },
+    scenario: { name: label, url: `${base}/${c.page}`, steps: c.steps, readonly: c.readonly || {}, ...(c.auth ? { auth: c.auth } : {}) },
     // frame cases take the majority of 3 like production runs (host noise)
-    devices: [D, M], repeat: c.repeat || 1, out: join(out, c.page), headed: false, web, browser: BROWSER, cpuCalibration, settleMs: 600, navTimeoutMs: 20000,
+    devices: [D, M], repeat: c.repeat || 1, out: join(out, label), headed: false, web, browser: BROWSER, cpuCalibration, settleMs: 600, navTimeoutMs: 20000,
   })
-  for (const e of summary.setup_errors) failures.push(`${c.page}: setup: ${e}`)
+  if (c.setupError) {
+    if (!summary.setup_errors.some((e) => c.setupError.test(e))) failures.push(`${label}: expected a setup error ${c.setupError}; got [${summary.setup_errors.join('; ')}]`)
+  } else for (const e of summary.setup_errors) failures.push(`${label}: setup: ${e}`)
+  if (c.authCookies != null && summary.auth?.cookies !== c.authCookies) failures.push(`${label}: expected ${c.authCookies} login cookie(s); got ${JSON.stringify(summary.auth)}`)
+  if (c.auth && JSON.stringify(summary).includes('"ok"')) failures.push(`${label}: a cookie value reached summary.json`)
   for (const [dev, exps] of Object.entries(c.expect)) {
     const cands = summary.devices[dev]?.candidates || []
     for (const exp of exps) {
@@ -96,7 +115,7 @@ for (const c of CASES) {
     if (!summary.blocked.some((b) => b.kind === kind)) failures.push(`${c.page}: guard did not report a blocked ${kind}`)
   }
   const got = Object.fromEntries(Object.entries(summary.devices).map(([k, v]) => [k, (v.candidates || []).map((x) => x.rule)]))
-  console.log(`${c.page.padEnd(11)} ${String(Date.now() - t).padStart(5)} ms  ${JSON.stringify(got)}`)
+  console.log(`${label.padEnd(12)} ${String(Date.now() - t).padStart(5)} ms  ${JSON.stringify(got)}`)
 }
 if (writes.length) failures.push(`mutating requests reached the server: ${writes.join(', ')}`)
 server.close()

@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url'
 import { calibrate, hostScore, CPU_TIERS } from './calibrate.mjs'
 import { DEVICES, applyProfile, PAGE_DEVICE_PROBE, checkDevice } from './devices.mjs'
 import { contextOptions, installGuard } from './guard.mjs'
+import { loadAuth, checkSignedIn } from './auth.mjs'
 import { layoutScan } from './layout.mjs'
 import { DEFAULT_BUDGETS, detectRun, frameStats, majority } from './detect.mjs'
 import { runStep } from './intents.mjs'
@@ -88,6 +89,8 @@ async function runOnce(pw, browser, scenario, device, deviceName, variant, cfg, 
     screen: { width: device.width, height: device.height },
     deviceScaleFactor: device.dpr, isMobile: device.class === 'mobile', hasTouch: device.touch,
     locale: variant.locale || undefined, colorScheme: variant.theme || 'light',
+    // login state lives only in this process; contexts are off-the-record
+    ...(cfg.authState ? { storageState: cfg.authState } : {}),
   })
   const blocked = await installGuard(context, scenario.readonly)
   await context.addInitScript(INJECT)
@@ -128,6 +131,11 @@ async function runOnce(pw, browser, scenario, device, deviceName, variant, cfg, 
   await record('load', 'goto', async () => {
     await page.goto(url, { waitUntil: 'load', timeout: cfg.navTimeoutMs })
   })
+  if (cfg.authState && (await checkSignedIn(page, scenario.auth)) === false) {
+    // measuring a signed-out page as signed-in would mislead: stop here
+    await context.close()
+    throw new Error(`not signed in: ${scenario.auth.signed_in} is not on the page (session expired? sign in again at the source)`)
+  }
   let seen = await page.evaluate(PAGE_DEVICE_PROBE)
   let problems = checkDevice(device, seen)
   if (problems.length) {
@@ -269,6 +277,24 @@ export async function run(cfg) {
     scenario: scenario.name, url: scenario.url, browser: `chromium ${browser.version()}`,
     render: cfg.browser === 'windows' ? 'headed-windows' : cfg.headed ? 'headed-wsl' : 'headless', display_hz: cfg.displayHz,
     repeat: cfg.repeat, started: new Date(started).toISOString(), devices: {}, blocked: [], setup_errors: [],
+  }
+  const authCfg = cfg.auth === 'off' ? null : scenario.auth
+  summary.auth = authCfg ? null : { source: 'none', ...(scenario.auth ? { disabled_by: '--auth off' } : {}) }
+  if (authCfg) {
+    try {
+      const a = await loadAuth(authCfg, urlFor(scenario, scenario.locales?.[0]), { egoBin: cfg.egoBin })
+      cfg.authState = a.state
+      summary.auth = a.info
+    } catch (e) {
+      // never fall back to a signed-out run: the numbers would be for another page
+      summary.auth = { source: authCfg.source, error: e.message.split('\n')[0] }
+      summary.setup_errors.push(`auth: ${summary.auth.error}`)
+      await closeBrowser()
+      summary.duration_ms = Date.now() - started
+      summary.candidate_count = 0
+      writeFileSync(join(cfg.out, 'summary.json'), JSON.stringify(summary, null, 2))
+      return summary
+    }
   }
   const deviceNames = cfg.devices.length ? cfg.devices : scenario.devices || ['desktop-1440']
   // calibrated CPU tiers: the same phone speed on any host (calibrate.mjs)

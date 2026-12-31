@@ -128,6 +128,7 @@ Three layers, each usable alone:
 ```
 wezdeck ux-patrol run      --scenario FILE [--url URL] [--device desktop-1440,android-mid]
                            [--repeat 3] [--out DIR] [--browser headless|windows]
+                           [--auth off]      # run a signed-in scenario signed out
 wezdeck ux-patrol devices  [--json]          # list built-in device profiles
 wezdeck ux-patrol calibrate [--browser headless|windows] [--json]  # CPU rate per tier on this host
 wezdeck ux-patrol judge    --evidence DIR [--panel auto|LIST] [--min-votes 2]
@@ -164,8 +165,7 @@ a busy host (load per CPU over 0.5) prints a warning, since frame numbers
 then measure the host. Not the ego task space: ego page sessions hide
 console output and the page from CDP to stay undetectable, and expose
 events by polling, so request interception cannot be enforced there. Ego
-only supplies login cookies (read into memory, never written), planned
-after P0. The same Playwright path carries WebKit (see Devices and
+only supplies login cookies (see Login state). The same Playwright path carries WebKit (see Devices and
 interaction). CPU and network throttling come from the device profile, not
 from flags. Routing every request (the read-only guard) disables
 Playwright's HTTP cache, so each run measures a cold visit.
@@ -178,6 +178,9 @@ url: https://example.com/
 devices: [desktop-1440, android-mid]
 locales: [en, ja, ar]          # appended by the consumer's URL template
 themes: [light, dark]
+auth:                          # optional; see Login state
+  source: ego                  # ego | command | file
+  signed_in: "[data-testid=avatar]"   # visible only when signed in
 readonly:
   allow_post: ["/api/trpc/feed.list"]   # read-only queries sent as POST
   block_hosts: ["faro.example.com"]     # target telemetry
@@ -196,6 +199,34 @@ budgets:                      # optional; per device class overrides default
   default: {loaf_ms: 150, cls: 0.1, dropped_frames_pct: 10}
   android-low: {loaf_ms: 250}
 ```
+
+### Login state
+
+A scenario signs in by naming where a session comes from; the engine has
+no account source of its own. Every source yields a Playwright
+storageState (cookies, optionally localStorage per origin):
+
+| `source` | Keys | Where the state comes from |
+|---|---|---|
+| `ego` | `urls` (default: the scenario origin) | `Network.getCookies` in the local Ego browser, on a blank page, so the site sees no visit from the person's browser. Ego refuses cookie reads from scripts until the person enables `ego://flags/#allow-ego-node-cdp-cookie-reads`; that flag lets any local script read every site's cookies, so it stays the person's choice |
+| `command` | `command`, `timeout_s` (60) | a shell command printing a storageState or a cookie array as JSON on stdout. This is the hook for any other source: a team's test-account service, a password manager, a cookie exporter. Keep secrets out of the command line itself: it is stored in `config.json` |
+| `file` | `file` | a storageState file the caller manages |
+
+The state is loaded once per run and kept in the engine process: it is not
+written to `config.json`, `summary.json` or logs, and Playwright contexts
+are off-the-record, so nothing lands in the browser profile.
+`summary.json` records `auth` with the source, cookie count, domains and
+cookies expiring within 10 minutes, never values. Screenshots and frames
+of a signed-in page can show the account, so evidence stays local.
+
+`signed_in` is a selector visible only when signed in. It is checked after
+each load; when it is missing the run stops with a setup error (`not signed
+in`) rather than measure a signed-out page under a signed-in label. A
+source that fails or returns nothing also stops the run: there is no
+silent fallback to signed out. `--auth off` runs the same scenario signed
+out on purpose, into an output directory suffixed `-signed-out`, so the two
+can be compared. Signing in is never done by the patrol: a login is a
+write.
 
 ### Output layout
 
@@ -431,11 +462,19 @@ The guard is in the engine, not in prompts.
   and hover-click, including clicks chosen by explore agents. A blocked
   action stops that step and is reported.
 - File choosers, downloads and `beforeunload` dialogs are denied.
+- A signed-in run (Login state) is guarded the same way: requests the page
+  sends on its own as that user (heartbeats, read receipts, token
+  refreshes by POST) are failed like any other write.
 - Every blocked request and action is listed in `summary.json`; a run with
   a blocked mutating request still counts as clean, so the scenario owner
   can decide whether the page needs it.
 
 ## 9. Agent layer
+
+How an agent runs a patrol, signs in and reads the result is the `ux-patrol`
+platform skill ([skills/ux-patrol/SKILL.md](../skills/ux-patrol/SKILL.md)).
+A consumer repository adds a thinner skill with its scenarios, report
+location and sharing rules.
 
 Backends come from the shared provider layer
 (`skills/adversarial-review/lib/provider.sh`). Add `providers/agy.sh`
@@ -505,7 +544,7 @@ Backends come from the shared provider layer
 
 | Phase | Scope |
 |---|---|
-| P0 (done) | `run` with guard (headless or `--browser windows`), L1 device profiles, intent mapping, `selfcheck`. Rules: `loaf-over-budget`, `slow-interaction`, `scroll-dropped-frames`, `blank-flash`, `layout-shift`, `console-error`, `hydration-error`, `request-failed`, `duplicate-request`, `horizontal-scroll`, `overflow`, `small-target`, `mobile-tap-target`, `overlap`, `fixed-cover`, `no-viewport-meta` |
+| P0 (done) | `run` with guard (headless or `--browser windows`), L1 device profiles, intent mapping, `selfcheck`. Rules: `loaf-over-budget`, `slow-interaction`, `scroll-dropped-frames`, `blank-flash`, `layout-shift`, `console-error`, `hydration-error`, `request-failed`, `duplicate-request`, `horizontal-scroll`, `overflow`, `small-target`, `mobile-tap-target`, `overlap`, `fixed-cover`, `no-viewport-meta`; login state from `ego`, `command` or `file` |
 | P1 | agy provider, `quota`, `judge` with cross-family votes |
 | P1.5 | remaining rules: `transient-state` and `size-jump` (per-rAF DOM probe), `slow-feedback`, `occlusion`, axe (`contrast`, WCAG 2.2), `hidden-polling`, `heap-growth`, the other mobile-only and desktop-only rules, keyboard simulation for `focus-input` |
 | P2 | `explore` with personas, recorded steps replayable by `run` |
@@ -523,6 +562,10 @@ Backends come from the shared provider layer
   should come from `--browser windows`, with headless as the unattended
   fallback. A headed run needs the desktop: it cannot run while the
   machine is locked or the window is covered.
+- A signed-in run reuses the person's real session. A site that rotates
+  sessions on a GET (Set-Cookie with a new token that invalidates the old
+  one) could sign the source browser out; refreshes by POST are blocked.
+  Prefer a dedicated test account where the site allows it.
 - Some read-only APIs use POST; the allowlist is per scenario and starts
   empty, so first runs may under-render pages until it is filled.
 - Model judges still produce false positives; votes and evidence pointers

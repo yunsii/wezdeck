@@ -6,6 +6,7 @@
 #
 #   wezdeck ux-patrol run --scenario FILE [--url URL] [--device A,B]
 #                         [--repeat N] [--out DIR] [--browser windows|headless]
+#                         [--auth off]
 #   wezdeck ux-patrol devices [--json]
 #   wezdeck ux-patrol selfcheck
 #
@@ -15,6 +16,9 @@
 # vsync, touch gestures); keep it in front, uncovered, for the whole run —
 # a hidden page voids the run. Default: the scenario's `browser`, else
 # headless (selfcheck always runs headless).
+# A scenario's `auth` block signs the run in from Ego, a command or a file
+# (docs/ux-patrol.md, Login state); the state stays in memory. --auth off
+# runs the same scenario signed out.
 # Exit 0 = clean, 1 = candidates (OUT/summary.json), 2 = setup error.
 # Mutating requests, the scenario's block_hosts and never_click controls are
 # blocked in the engine. OUT defaults to ~/.local/state/wezdeck/ux-patrol/;
@@ -56,7 +60,7 @@ case "$cmd" in
     exec node "$eng/selfcheck.mjs" --web "$(web_dir)" "$@"
     ;;
   run)
-    scenario='' url='' devices='' repeat=3 out='' headed=false browser=''
+    scenario='' url='' devices='' repeat=3 out='' headed=false browser='' auth=''
     while [[ $# -gt 0 ]]; do
       case "$1" in
         --scenario) scenario=$2; shift 2 ;;
@@ -66,19 +70,23 @@ case "$cmd" in
         --out) out=$2; shift 2 ;;
         --headed) headed=true; shift ;;
         --browser) browser=$2; shift 2 ;;
+        --auth) auth=$2; shift 2 ;;
         *) echo "ux-patrol: unknown argument $1" >&2; exit 2 ;;
       esac
     done
     [[ -n "$scenario" || -n "$url" ]] || { echo "ux-patrol run: --scenario or --url is required" >&2; exit 2; }
+    [[ -z "$auth" || "$auth" == off ]] || { echo "ux-patrol run: --auth takes only off" >&2; exit 2; }
     state="${XDG_STATE_HOME:-$HOME/.local/state}/wezdeck/ux-patrol"
     mkdir -p "$state"
     find "$state" -mindepth 1 -maxdepth 1 -type d -mtime +30 -exec rm -rf {} + 2>/dev/null || true
-    name="$(basename "${scenario:-url}" | sed 's/\.[a-z]*$//')"
+    name="$(basename "${scenario:-url}" | sed 's/\.[a-z]*$//')${auth:+-signed-out}"
     out="${out:-$state/$(date +%Y%m%d-%H%M%S)-$name}"
     mkdir -p "$out"
-    python3 - "$scenario" "$url" "$devices" "$repeat" "$out" "$headed" "$(web_dir)" "$browser" > "$out/config.json" <<'PY'
+    ego="$(command -v ego-browser || true)"
+    if [[ -z "$ego" && -x "$repo/scripts/runtime/cli/ego-browser" ]]; then ego="$repo/scripts/runtime/cli/ego-browser"; fi
+    python3 - "$scenario" "$url" "$devices" "$repeat" "$out" "$headed" "$(web_dir)" "$browser" "$auth" "$ego" > "$out/config.json" <<'PY'
 import json, sys, yaml
-scenario, url, devices, repeat, out, headed, web, browser = sys.argv[1:]
+scenario, url, devices, repeat, out, headed, web, browser, auth, ego = sys.argv[1:]
 sc = yaml.safe_load(open(scenario)) if scenario else {
     "name": "url", "steps": [{"wait": {"networkidle": 3000}}, {"scroll": {"times": 3}}, {"snapshot": "end"}]}
 if url:
@@ -87,7 +95,8 @@ if not sc.get("url") and not sc.get("url_template"):
     sys.exit("ux-patrol run: the scenario has no url")
 print(json.dumps({"scenario": sc, "devices": [d for d in devices.split(",") if d], "repeat": int(repeat),
                   "out": out, "headed": headed == "true", "web": web, "settleMs": 600, "navTimeoutMs": 45000,
-                  "browser": browser or sc.get("browser") or "headless"}))
+                  "browser": browser or sc.get("browser") or "headless",
+                  "auth": auth or None, "egoBin": ego or None}))
 PY
     start=$(date +%s%3N)
     set +e
@@ -106,7 +115,7 @@ PY
     exit "$rc"
     ;;
   -h|--help|help|'')
-    sed -n '2,19p' "$0"
+    sed -n '2,23p' "$0"
     ;;
   *)
     echo "ux-patrol: unknown command $cmd (run | devices | selfcheck)" >&2
