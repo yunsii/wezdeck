@@ -1,0 +1,89 @@
+/* Tailwind input for the review page; build: node build-css.mjs */
+@import "tailwindcss" source(none);
+
+/* semantic colours, light and dark follow the system */
+:root {
+  --canvas: #f7f7f8; --surface: #ffffff; --surface-2: #f0f0f3; --surface-3: #e8e8ec;
+  --line: #e4e4e9; --line-strong: #cdced6; --fg: #1c2024; --muted: #60646c; --faint: #8b8d98;
+  --accent: #3e63dd; --accent-fg: #ffffff; --accent-soft: #e6edfe;
+  --ok: #30a46c; --ok-soft: #e6f6eb; --bad-soft: #f0f0f3;
+  --sev4: #e5484d; --sev3: #f76b15; --sev2: #e2a336; --sev1: #3e63dd; --sev0: #8b8d98; --human: #8e4ec6;
+  --stage: #e9e9ee; --shadow: 0 1px 2px rgb(0 0 0 / .06), 0 4px 16px rgb(0 0 0 / .06);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #111113; --surface: #18191b; --surface-2: #212225; --surface-3: #2a2b2f;
+    --line: #2e3135; --line-strong: #43484e; --fg: #edeef0; --muted: #b0b4ba; --faint: #777b84;
+    --accent: #5b7ff0; --accent-fg: #ffffff; --accent-soft: #1d2a4d;
+    --ok: #3dd68c; --ok-soft: #132d21; --bad-soft: #26272b;
+    --sev4: #ff6369; --sev3: #ff801f; --sev2: #ffca16; --sev1: #7b9bff; --sev0: #9ea2a8; --human: #bf7af0;
+    --stage: #0b0b0c; --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 8px 24px rgb(0 0 0 / .35);
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-bad-soft: var(--bad-soft);
+  --color-stage: var(--stage);
+  --color-human: var(--human);
+  --shadow-pop: var(--shadow);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, monospace;
+}
+
+@layer base {
+  html, body { height: 100%; }
+  body { @apply bg-canvas text-fg font-sans text-[13px] leading-5 antialiased; }
+  ::selection { background: var(--accent-soft); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+}
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-lg text-[13px] font-medium text-fg transition-colors select-none hover:bg-surface-2 active:bg-surface-3 disabled:opacity-40 disabled:pointer-events-none; }
+  .btn-outline { @apply border border-line bg-surface hover:bg-surface-2; }
+  .btn-icon { @apply w-8 px-0; }
+  .btn-primary { @apply bg-accent text-accent-fg hover:bg-accent/90 active:bg-accent/80; }
+  .btn[aria-pressed="true"] { @apply bg-accent-soft text-accent; }
+  .kbd { @apply inline-flex items-center justify-center min-w-5 h-5 px-1 rounded border border-line bg-surface-2 font-mono text-[11px] text-muted; }
+  .chip { @apply inline-flex items-center gap-1 h-6 px-2 rounded-full text-[12px] font-medium border border-line text-muted; }
+  .panel { @apply bg-surface border border-line rounded-xl; }
+  .seg { @apply inline-flex p-0.5 rounded-lg bg-surface-2 gap-0.5; }
+  .seg > button { @apply inline-flex items-center gap-1 h-7 px-2.5 rounded-md text-[12px] font-medium text-muted transition-colors hover:text-fg; }
+  .seg > button[aria-pressed="true"] { @apply bg-surface text-fg shadow-sm; }
+  .input { @apply h-8 w-full rounded-lg border border-line bg-surface px-2.5 text-[13px] placeholder:text-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20; }
+  .sev-4 { --sev: var(--sev4); } .sev-3 { --sev: var(--sev3); } .sev-2 { --sev: var(--sev2); }
+  .sev-1 { --sev: var(--sev1); } .sev-0 { --sev: var(--sev0); } .sev-h { --sev: var(--human); }
+  .sev-dot { @apply inline-block size-2 rounded-full shrink-0; background: var(--sev); }
+  /* dark text on the light severities for contrast */
+  .sev-num.sev-2 { color: #21201c; }
+  .sev-num { @apply inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-md text-[11px] font-semibold text-white tabular-nums; background: var(--sev); }
+}
+
+/* the stage: image + SVG layer transformed together */
+.stage-world { transform-origin: 0 0; will-change: transform; }
+.stage-world.animate { transition: transform .32s cubic-bezier(.2, .8, .2, 1); }
+.mark-box, .mark-tag { transition: opacity .15s; }
+.dim-others .mark:not(.is-hot) { opacity: .28; }
+.mark.is-rejected .mark-box { stroke-dasharray: 6 4; }
+.mark.is-rejected { opacity: .45; }
+@keyframes toast-in { from { transform: translateY(8px); opacity: 0 } to { transform: none; opacity: 1 } }
+.toast-in { animation: toast-in .18s ease-out; }
+@keyframes pop-in { from { transform: scale(.97); opacity: 0 } to { transform: none; opacity: 1 } }
+.pop-in { animation: pop-in .14s ease-out; }
+@media (prefers-reduced-motion: reduce) { .stage-world.animate { transition: none } .toast-in, .pop-in { animation: none } }

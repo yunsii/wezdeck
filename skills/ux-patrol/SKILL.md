@@ -107,7 +107,8 @@ Check every candidate against its evidence before calling it a finding:
 When a person should accept the findings (before a report goes out, or
 when they ask to check), start `wezdeck ux-patrol serve --run <out>` in the
 background and give them the printed URL (local only, tokenized). They
-confirm or reject each mark on its screenshot and box what was missed;
+confirm or reject each mark on its screenshot (`Y` / `N`, `?` lists the
+keys) and box what was missed (`R`);
 the result is `<out>/review.json`. Stop the service when they are done.
 Details: `$WEZDECK_REPO/docs/ux-patrol-review.md`.
 

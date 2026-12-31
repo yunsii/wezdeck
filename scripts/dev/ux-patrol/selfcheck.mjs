@@ -4,6 +4,7 @@
 // the clean pages, and no mutating request to reach the server.
 // Expectations are `rule` or `rule@selector-substring`; `!` forbids.
 import http from 'node:http'
+import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
@@ -148,10 +149,17 @@ if (writes.length) failures.push(`mutating requests reached the server: ${writes
   if ((await post({ type: 'verdict', mark: `${M}#m1`, verdict: 'confirmed' }, 'text/plain')) !== 415) failures.push('review: non-JSON post accepted')
   if ((await post({ type: 'verdict', mark: `${M}#m1`, verdict: 'confirmed' })) !== 200) failures.push('review: verdict not accepted')
   if ((await post({ type: 'add', key: M, shot: 'shot-final', bbox: [1, 2, 30, 40], note: 'missed' })) !== 200) failures.push('review: hand box not accepted')
+  if ((await code(`/${token}/assets/app.js`)) !== 200 || (await code(`/${token}/assets/styles.css`)) !== 200) failures.push('review: page assets not served')
+  if ((await code(`/${token}/assets/build-css.mjs`)) !== 404) failures.push('review: a non-page file under review/ was served')
+  if ((await post({ type: 'update', key: M, id: 'h1', bbox: [5, 6, 30, 40], severity: 3 })) !== 200) failures.push('review: box update not accepted')
+  if ((await post({ type: 'verdict', mark: `${M}#m2`, verdict: 'false_positive' })) !== 200 || (await post({ type: 'verdict', mark: `${M}#m2`, verdict: null })) !== 200) failures.push('review: verdict undo not accepted')
   const review = JSON.parse(readFileSync(join(out, 'target', 'review.json'), 'utf8'))
+  if (review.verdicts[`${M}#m2`] || review.human[0]?.bbox?.[0] !== 5 || review.human[0]?.severity !== 3) failures.push(`review: update or undo not applied ${JSON.stringify(review)}`)
   if (review.verdicts[`${M}#m1`]?.verdict !== 'confirmed' || review.human[0]?.note !== 'missed') failures.push(`review: review.json wrong ${JSON.stringify(review)}`)
   rs.close()
-  console.log('review       token, path escape, verdict and hand box checked')
+  // the committed page CSS must match the classes the page uses
+  try { execFileSync(process.execPath, [join(here, 'review', 'build-css.mjs'), '--check'], { stdio: 'pipe' }) } catch (e) { failures.push(`review: ${String(e.stdout || e.message).trim()}`) }
+  console.log('review       token, path escape, assets, verdict, undo and hand box checked')
 }
 server.close()
 if (!process.env.UX_PATROL_KEEP) rmSync(out, { recursive: true, force: true })
