@@ -31,6 +31,12 @@ const CASES = [
   { page: 'loaf', steps: [{ wait: 600 }], expect: { [D]: ['loaf-over-budget'], [M]: ['loaf-over-budget'] } },
   { page: 'overflow', steps: [{ snapshot: 'end' }], expect: { [D]: ['overflow@tag', '!horizontal-scroll'], [M]: ['overflow@tag', 'horizontal-scroll@wide'] } },
   { page: 'target', steps: [{ snapshot: 'end' }], marks: true, expect: { [D]: ['small-target@tiny', '!small-target@spaced', '!small-target@barlink'], [M]: ['mobile-tap-target@tiny', 'mobile-tap-target@mid', 'mobile-tap-target@spaced'] } },
+  // hit area, not box: padded pseudo-element, a parent with onclick, a React
+  // onClick parent and a <label> all enlarge a 16 px control past 44 px; a
+  // clickable banner around a close button is not its hit area
+  { page: 'hitarea', steps: [{ snapshot: 'end' }], expect: {
+    [D]: ['!small-target'],
+    [M]: ['mobile-tap-target@bare', 'mobile-tap-target@lone', 'mobile-tap-target@inbanner', '!mobile-tap-target@pad', '!mobile-tap-target@inwrap', '!mobile-tap-target@inreact', '!mobile-tap-target@box'] } },
   { page: 'error', steps: [{ wait: 300 }], expect: { [D]: ['hydration-error', 'console-error'], [M]: ['hydration-error'] } },
   { page: 'dup', steps: [{ wait: 300 }], expect: { [D]: ['duplicate-request@/api/data'], [M]: ['duplicate-request'] } },
   { page: 'jank', steps: SCROLL, repeat: 3, expect: { [D]: ['scroll-dropped-frames'], [M]: ['scroll-dropped-frames'] } },

@@ -167,9 +167,14 @@ export function detectLayout(layout, s, device, budgets) {
   }
   const rule = mobile ? 'mobile-tap-target' : 'small-target'
   for (const t of layout.small) {
-    out.push(cand(rule, mobile ? 'layout' : 'a11y', mobile ? 2 : 1, {
-      step: s, selector: t.sel, bbox: t.bbox, evidence: ev(t), metric: { w: t.w, h: t.h, min: mobile ? 44 : 24, ...(t.near ? { too_close_to: t.near } : {}) },
-      summary: `${t.w}×${t.h} target ${t.text ? `"${t.text}" ` : ''}is under ${mobile ? 44 : 24} px`,
+    // w × h is the measured hit area (box plus padded pseudo-elements or a
+    // proxy parent). Mobile: a lone target of 24 px or more is easy to miss
+    // but rarely mis-hit, so it ranks lower than a tiny or crowded one.
+    const sev = mobile ? (Math.min(t.w, t.h) < 24 || t.near ? 2 : 1) : 1
+    out.push(cand(rule, mobile ? 'layout' : 'a11y', sev, {
+      step: s, selector: t.sel, bbox: t.bbox, evidence: ev(t),
+      metric: { w: t.w, h: t.h, min: mobile ? 44 : 24, ...(t.box ? { box: t.box } : {}), ...(t.proxy ? { proxy: t.proxy } : {}), ...(t.near ? { too_close_to: t.near } : {}) },
+      summary: `${t.w}×${t.h} ${t.box ? 'hit area' : 'target'} ${t.text ? `"${t.text}" ` : ''}is under ${mobile ? 44 : 24} px${mobile && t.near ? `, next to ${t.near}` : ''}`,
     }))
   }
   for (const o of layout.overlap) {

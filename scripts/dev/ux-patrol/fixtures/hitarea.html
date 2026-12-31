@@ -1,0 +1,22 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>hitarea</title>
+<style>
+body{margin:0;font:16px/1.5 sans-serif}
+.row{position:relative;height:120px}
+.s{position:absolute;width:16px;height:16px;padding:0;border:0;min-width:0;min-height:0}
+/* padded pseudo-element: 16 px box, 48 px hit area */
+.pad::after{content:"";position:absolute;inset:-16px}
+.wrap,.rwrap{position:absolute;width:48px;height:48px;display:grid;place-items:center}
+.wrap .s,.rwrap .s{position:static}
+label{position:absolute;display:flex;align-items:center;gap:8px;height:48px;padding:0 8px}
+</style>
+<div class="row"><button class="s pad" style="left:60px;top:50px" aria-label="pad">p</button></div>
+<div class="row"><div class="wrap" style="left:44px;top:36px" onclick="void 0"><button class="s inwrap" aria-label="wrapped">w</button></div></div>
+<div class="row"><div class="rwrap" style="left:44px;top:36px"><button class="s inreact" aria-label="react">r</button></div></div>
+<div class="row"><label style="left:44px;top:36px"><input type="checkbox" class="box" style="width:16px;height:16px;margin:0">remember</label></div>
+<div class="row"><div class="banner" onclick="void 0" style="position:absolute;left:0;right:0;top:30px;height:48px;background:#eee"><button class="s inbanner" style="right:16px;top:16px" aria-label="close">x</button></div></div>
+<div class="row"><button class="s bare" style="left:60px;top:50px" aria-label="bare">b</button></div>
+<div class="row"><button class="s lone" style="left:60px;top:40px;width:30px;height:30px" aria-label="lone">l</button></div>
+<script>
+// what React leaves on a node whose JSX has onClick
+document.querySelector('.rwrap').__reactProps$uxp = { onClick() {}, children: null }
+</script>

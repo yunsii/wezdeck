@@ -420,7 +420,7 @@ Mobile-only rules (device class `mobile`):
 
 | Rule | Dimension | Signal |
 |---|---|---|
-| `mobile-tap-target` | layout | visible control under 44×44 CSS px (Apple HIG) / 48 dp (Material) |
+| `mobile-tap-target` | layout | hit area under 44×44 CSS px (Apple HIG) / 48 dp (Material); severity 2 under 24 px or next to another target, else 1 |
 | `hover-only-content` | flow | content or control reachable only through hover on the desktop run of the same scenario, with no tap path on mobile |
 | `horizontal-scroll` | layout | document `scrollWidth > innerWidth` |
 | `fixed-cover` | layout | fixed or sticky elements cover more than 25% of the visual viewport |
@@ -449,7 +449,12 @@ person can hit: the element's centre must be inside the viewport and
 `elementFromPoint` there must resolve to it, so closed menus clipped by an
 ancestor and cards scrolled under a sticky bar are skipped. A neighbour
 counts against the spacing exception only where it is on top (probed 1 px
-inside its edge).
+inside its edge). Size is the hit area, not the box: points out to half the
+target size around it are hit-tested, and those landing on the control, its
+padded `::before`/`::after`, its `<label>`, or a parent that takes the click
+for it alone (inline `onclick`, React or Vue click props) and hugs it within
+that margin count. A clickable card or banner around a close button is not
+its hit area. `metric.box` keeps the box when the two differ.
 
 Every DOM-only candidate (`overflow`, `overlap`, `occlusion`) gets a
 cropped screenshot so the judge can drop invisible ones.

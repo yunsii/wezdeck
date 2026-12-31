@@ -64,7 +64,60 @@ export function layoutScan({ minTarget, mobile, limit }) {
     const top = document.elementFromPoint(x, y)
     return !!top && (el.contains(top) || top.contains(el))
   })
-  const undersized = hittable.filter(({ el, r }) => Math.min(r.width, r.height) < minTarget && !inlineInText(el))
+  // The box is not the hit area. Pages enlarge small controls with a padded
+  // ::before/::after, a wrapping <label>, or a parent that takes the click
+  // (React and Vue keep those handlers off the DOM). Measure what a finger can
+  // actually hit: sample around the box and keep the points that land on the
+  // control, its pseudo-elements (they resolve to it), or such a proxy parent.
+  const CLICK = /^on(Click|PointerDown|PointerUp|MouseDown|MouseUp)$/
+  const isTarget = (n) => interactive.some((o) => o.el === n)
+  const handles = (n) => {
+    if (typeof n.onclick === 'function' || n.hasAttribute('onclick')) return true
+    for (const k of Object.keys(n)) {
+      if (k.startsWith('__reactProps$') && n[k] && Object.keys(n[k]).some((h) => CLICK.test(h) && typeof n[k][h] === 'function')) return true
+      if (k === '_vei' && n[k] && Object.keys(n[k]).some((h) => CLICK.test(h) && n[k][h])) return true
+    }
+    return false
+  }
+  // A parent that answers the click for this control alone: it holds no other
+  // target and hugs the control (at most minTarget / 2 past each edge), i.e. a
+  // hit-slop wrapper. A clickable card or banner around a close button does
+  // something else on click, so it is not the close button's hit area. A
+  // <label> is exempt: clicking it operates its control by definition.
+  const proxyOf = (el, r) => {
+    const slop = minTarget / 2
+    for (let n = el.parentElement, i = 0; n && n !== document.body && i < 4; n = n.parentElement, i++) {
+      const only = ![...n.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,[role=button],[role=link],[role=tab],[role=checkbox],[role=switch]')].some((o) => o !== el && !el.contains(o) && isTarget(o))
+      if (!only) return null
+      if (n.localName === 'label' && n.control === el) return n
+      const pr = n.getBoundingClientRect()
+      const hugs = pr.left >= r.left - slop && pr.top >= r.top - slop && pr.right <= r.right + slop && pr.bottom <= r.bottom + slop
+      if (!hugs) return null
+      if (handles(n)) return n
+    }
+    return null
+  }
+  const hitArea = (el, r) => {
+    const proxy = proxyOf(el, r)
+    const reach = Math.ceil(minTarget / 2)
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
+    for (let x = Math.max(0, r.left - reach); x < Math.min(vw, r.right + reach); x += 2) {
+      for (let y = Math.max(0, r.top - reach); y < Math.min(vh, r.bottom + reach); y += 2) {
+        const t = document.elementFromPoint(x, y)
+        if (!t || !(el === t || el.contains(t) || (proxy && proxy.contains(t) && !isTarget(t)))) continue
+        if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y
+      }
+    }
+    // sampling steps 2 px: within that of the box, the box is the hit area
+    const w = x1 >= x0 && x1 - x0 + 2 > r.width + 2 ? x1 - x0 + 2 : r.width
+    const h = y1 >= y0 && y1 - y0 + 2 > r.height + 2 ? y1 - y0 + 2 : r.height
+    return { w, h, proxy: proxy && (w > r.width || h > r.height) ? sel(proxy) : undefined }
+  }
+  const undersized = hittable
+    .filter(({ el, r }) => Math.min(r.width, r.height) < minTarget && !inlineInText(el))
+    .slice(0, limit * 4)
+    .map((t) => ({ ...t, hit: hitArea(t.el, t.r) }))
+    .filter(({ hit }) => Math.min(hit.w, hit.h) < minTarget)
   const centre = (r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 })
   const spaced = ({ el, r }) => {
     const c = centre(r)
@@ -90,10 +143,12 @@ export function layoutScan({ minTarget, mobile, limit }) {
   }
   for (const { el, r } of undersized) {
     if (out.small.length >= limit) break
-    // desktop: the neighbour that breaks the spacing exception, as evidence
-    const near = mobile ? undefined : spaced({ el, r })
+    // the neighbour that breaks the spacing exception: required on desktop,
+    // raises the severity on mobile
+    const near = spaced({ el, r }) || undefined
     if (!mobile && !near) continue
-    out.small.push({ sel: sel(el), near, w: Math.round(r.width), h: Math.round(r.height), text: (el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 40), bbox: [r.x, r.y, r.width, r.height].map(Math.round) })
+    const hit = undersized.find((t) => t.el === el).hit
+    out.small.push({ sel: sel(el), near, w: Math.round(hit.w), h: Math.round(hit.h), box: Math.round(hit.w) !== Math.round(r.width) || Math.round(hit.h) !== Math.round(r.height) ? [Math.round(r.width), Math.round(r.height)] : undefined, proxy: hit.proxy, text: (el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 40), bbox: [r.x, r.y, r.width, r.height].map(Math.round) })
   }
   for (let i = 0; i < interactive.length && out.overlap.length < limit; i++) {
     for (let j = i + 1; j < interactive.length; j++) {
