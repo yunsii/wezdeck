@@ -27,8 +27,8 @@
 #
 # Compare before / after a change on the same machine and load: style ms,
 # frames and long tasks move together when the change matters. Exit 0 = ran,
-# 2 = setup, or this browser paints no frames (docs/diagnostics.md #62:
-# retry, or use --browser ego). One `category=web_jank` row per run.
+# 2 = setup, or this browser paints no frames (docs/web-jank.md, Traps).
+# One `category=web_jank` row per run.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo="$(cd "$here/../.." && pwd)"
@@ -113,9 +113,16 @@ if [[ "$map" == 1 ]]; then
   if [[ ! -d "$mapdir/client/assets" ]]; then
     echo "web-jank-probe: building with sourcemaps ($fp)…"
     rm -rf "$mapdir"
+    # the Cloudflare plugin points web/.wrangler/deploy/config.json at the
+    # last build's worker: left at this one, every test stack's preview
+    # served the sourcemap build instead of web/dist (2026-12-31)
+    deploy="$repo/web/.wrangler/deploy/config.json"
+    saved="$(cat "$deploy" 2>/dev/null || true)"
+    rc=0
     (cd "$repo/web" && corepack pnpm exec vite build --configLoader runner --sourcemap \
-      --outDir "$mapdir" >"$out/map-build.log" 2>&1) || {
-      echo "web-jank-probe: sourcemap build failed; see $out/map-build.log" >&2; exit 2; }
+      --outDir "$mapdir" >"$out/map-build.log" 2>&1) || rc=$?
+    if [[ -n "$saved" ]]; then printf '%s' "$saved" >"$deploy"; else rm -f "$deploy"; fi
+    [[ "$rc" == 0 ]] || { echo "web-jank-probe: sourcemap build failed; see $out/map-build.log" >&2; exit 2; }
   fi
 fi
 
@@ -161,7 +168,7 @@ PY
   line assistant "$text" "$tree" >>"$transcript"
   wait "$bpid" || true; bpid=''
   if grep -q '^X ' "$log"; then
-    echo "web-jank-probe: this browser paints no frames ($(sed -n 's/^X //p' "$log")) — docs/diagnostics.md #62; retry, or --browser ego" >&2
+    echo "web-jank-probe: this browser paints no frames ($(sed -n 's/^X //p' "$log")) — docs/web-jank.md#traps-each-cost-hours-on-2026-12-31; --browser ego, or unset WAYLAND_DISPLAY and DISPLAY" >&2
     exit 2
   fi
   r="$(sed -n 's/^R //p' "$log" | tail -1)"

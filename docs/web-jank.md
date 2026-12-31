@@ -34,8 +34,8 @@ question: [`remote-access.md#testing-locally`](remote-access.md#testing-locally)
    `--map` names each one's source line (a sourcemap build, cached by
    source fingerprint). `--reply FILE` replays the person's own reply text
    (an Agy reply: the `PLANNER_RESPONSE` `content` in its transcript).
-   Headless Chromium by default; `--browser ego` when headless paints no
-   frames (below), with the「wezdeck 卡顿」window in front.
+   Headless Chromium by default; `--browser ego` to measure on the Windows
+   GPU, with the「wezdeck 卡顿」window in front.
 
 3. **Read the split before any attribution.**
    - **Style** dominating: something rewrites style on a big ancestor every
@@ -66,12 +66,16 @@ question: [`remote-access.md#testing-locally`](remote-access.md#testing-locally)
   paint. Three callbacks led the attribution (hidden rail's slide follow,
   section strip, chat preload) and fixing them changed nothing measurable.
   Judge by totals.
-- **Headless Chromium may paint nothing.** On this host it sometimes fires
-  no `requestAnimationFrame` at all, even on a blank page
-  ([`diagnostics.md` #62](diagnostics.md#open-questions)); every cdp test
-  that waits on frames then times out, and measurements read as "fast". The
-  probe counts a blank page's frames first and stops (exit 2). A 3.5× pixel
-  ratio without a GPU also painted nothing: the probe uses 1× headless.
+- **Headless Chromium may paint nothing.** Its GPU process connects to the
+  `WAYLAND_DISPLAY` / `DISPLAY` it inherits, even headless; when WSLg stops
+  answering, that process never finishes starting and no page ever fires
+  `requestAnimationFrame` (2026-12-31: 0 frames on every Chromium version
+  here, 60 a second with the two variables unset). Every cdp test that waits
+  on frames then times out, the release's L0 smoke included, and a probe
+  reads as "fast". `vitest.cdp.config.ts` and `repro-session/head-playwright.mjs`
+  drop both variables; the probe still counts a blank page's frames first
+  and stops (exit 2). A 3.5× pixel ratio without a GPU also painted nothing:
+  the probe uses 1× headless.
 - **A hidden page does not stream.** `document.hidden` shows a new reply
   whole (`chat-stream.ts`): an ego window behind others measures a page
   that never streamed. The probe prints `streamed false` and says so.

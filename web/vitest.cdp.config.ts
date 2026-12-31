@@ -1,5 +1,13 @@
 import { defineConfig } from 'vitest/config'
 
+// Headless Chromium needs no display, yet its GPU process connects to the
+// one WAYLAND_DISPLAY / DISPLAY name (WSLg). When WSLg stops answering, that
+// process never finishes starting and the page paints no frame at all:
+// every test waiting on a frame timed out (2026-12-31, docs/web-jank.md).
+// Test workers inherit this process's environment.
+delete process.env.WAYLAND_DISPLAY
+delete process.env.DISPLAY
+
 export default defineConfig({
   test: {
     include: ['tests/**/*.cdp.test.ts'],
