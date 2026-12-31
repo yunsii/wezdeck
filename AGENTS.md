@@ -119,7 +119,9 @@ One line per topic: the trigger words, then the doc. Details live in the doc.
   transcript gaps, Weasel / 小狼毫候选栏, tsgo, RDP PIN, WSL `vgate0`, MCE) →
   [`docs/known-external-issues.md`](docs/known-external-issues.md).
 - Performance (Alt+/ popup, state-file routing, benches, sync hot path) →
-  [`docs/performance.md`](docs/performance.md); IME / DEC 2026 / tmux 3.7+ /
+  [`docs/performance.md`](docs/performance.md); web console 掉帧 / jank / a
+  page stuttering on the phone (`web-jank-probe.sh`, style vs layout vs
+  script, LoAF traps) → [`docs/web-jank.md`](docs/web-jank.md); IME / DEC 2026 / tmux 3.7+ /
   render flicker → [`docs/ime-flicker-and-sync-output.md`](docs/ime-flicker-and-sync-output.md).
 - Signals into WezTerm Lua (OSC vs file, new events) → [`docs/event-bus.md`](docs/event-bus.md);
   tab focus stats / top-N slots → [`docs/tab-visibility.md`](docs/tab-visibility.md);

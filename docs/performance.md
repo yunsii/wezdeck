@@ -360,6 +360,8 @@ When investigating a regression, the typical flow is:
 
 ## Where to start a new optimization round
 
+(A web console page stuttering is its own ladder: [`web-jank.md`](web-jank.md).)
+
 1. Run `scripts/dev/bench-menu-prep.sh --runs 30 --warmup 5 --label baseline`
    to get current p50 before touching anything.
 2. Make one change. Re-run with `--label after-X`. If p50 didn't move
