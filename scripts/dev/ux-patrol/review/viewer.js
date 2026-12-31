@@ -2,7 +2,8 @@
 // selection, the box tool and editing of hand-drawn boxes.
 // Coordinates: marks are in shot CSS pixels (the SVG viewBox); the world
 // element is transformed by translate(tx, ty) scale(k). Box strokes use
-// non-scaling-stroke and number tags live in an HTML layer, so both stay the
+// strokes take their width from --px (1 / zoom: the zoom is a CSS transform, which
+// vector-effect does not undo) and number tags live in an HTML layer, so both stay the
 // same size on screen at any zoom.
 import { h, s } from './dom.js'
 
@@ -73,7 +74,7 @@ export class Viewer {
       const g = s('g', { class: `mark ${m.sevClass}${m.id === focus ? ' is-hot' : ''}${m.verdict === 'false_positive' ? ' is-rejected' : ''}`, 'data-id': m.id })
       const color = `var(--${m.source === 'human' ? 'human' : `sev${m.severity ?? 0}`})`
       g.append(s('rect', { class: 'mark-box', x, y, width: Math.max(w, 2), height: Math.max(hh, 2), rx: 2,
-        fill: color, 'fill-opacity': m.id === this.sel ? 0.16 : 0.08, stroke: color, 'stroke-width': m.id === this.sel ? 3 : 2, 'vector-effect': 'non-scaling-stroke' }))
+        fill: color, 'fill-opacity': m.id === this.sel ? 0.16 : 0.08, stroke: color, style: `--sw:${m.id === this.sel ? 3 : 2}` }))
       svg.append(g)
     }
     // spotlight: darken everything but the selected box
@@ -119,6 +120,7 @@ export class Viewer {
   apply(animate = false) {
     this.world.classList.toggle('animate', animate)
     this.world.style.transform = `translate(${this.tx}px, ${this.ty}px) scale(${this.k})`
+    this.svg.style.setProperty('--px', String(1 / this.k))
     if (animate) { clearTimeout(this.animT); this.animT = setTimeout(() => this.world.classList.remove('animate'), 340) }
     this.placeOverlays()
     this.updateMini()
@@ -163,7 +165,8 @@ export class Viewer {
     const r = this.host.getBoundingClientRect()
     const [x, y, w, hh] = clip(bbox, this.shot.width, this.shot.height)
     const want = Math.min((r.width * 0.55) / Math.max(w, 40), (r.height * 0.55) / Math.max(hh, 40))
-    const k = clamp(Math.min(want, 2.5), this.fitScale(), MAX)
+    // never jump past 5× the fit scale: on a phone a tiny box would fill the screen with blur
+    const k = clamp(Math.min(want, 2.5, this.fitScale() * 5), this.fitScale(), MAX)
     this.k = k
     this.tx = r.width / 2 - (x + w / 2) * k
     this.ty = r.height / 2 - (y + hh / 2) * k
@@ -188,7 +191,8 @@ export class Viewer {
   updateMini() {
     if (!this.shot) return
     const r = this.host.getBoundingClientRect()
-    const bigger = this.shot.width * this.k > r.width + 4 || this.shot.height * this.k > r.height + 4
+    // narrow stages have no room for it next to the toolbar
+    const bigger = r.width >= 560 && (this.shot.width * this.k > r.width + 4 || this.shot.height * this.k > r.height + 4)
     this.mini.classList.toggle('hidden', !bigger)
     if (!bigger) return
     const m = this.miniScale
@@ -239,7 +243,7 @@ export class Viewer {
       if (handle && selM) { drag = { kind: 'resize', handle, start: this.toImage(e), box: [...selM.bbox], id: selM.id }; return }
       if (this.tool === 'rect' && this.shot) {
         const p = this.toImage(e)
-        drag = { kind: 'draw', start: p, ghost: s('rect', { fill: 'var(--human)', 'fill-opacity': 0.12, stroke: 'var(--human)', 'stroke-width': 2, 'stroke-dasharray': '5 4', 'vector-effect': 'non-scaling-stroke' }) }
+        drag = { kind: 'draw', start: p, ghost: s('rect', { fill: 'var(--human)', 'fill-opacity': 0.12, stroke: 'var(--human)', class: 'is-ghost' }) }
         this.svg.append(drag.ghost)
         return
       }

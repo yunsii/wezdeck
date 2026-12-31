@@ -81,7 +81,8 @@ async function showRuns() {
   const rest = h('div', { class: 'mt-6' })
   const card = (r) => {
     const pct = r.marks ? Math.round((r.reviewed / r.marks) * 100) : 0
-    return h('a', { href: `#/run/${encodeURIComponent(r.name)}`, class: 'group panel overflow-hidden flex flex-col transition-shadow hover:shadow-pop hover:border-line-strong focus-visible:shadow-pop' },
+    const ext = r.url && /^https?:/.test(r.url) ? h('a', { href: r.url, target: '_blank', rel: 'noopener noreferrer', class: 'btn btn-icon absolute right-2 top-2 z-10 bg-surface/90 backdrop-blur border border-line', title: T.openPage, 'aria-label': T.openPage }, icon('external', 'size-3.5')) : null
+    return h('div', { class: 'relative' }, ext, h('a', { href: `#/run/${encodeURIComponent(r.name)}`, class: 'group panel overflow-hidden flex flex-col h-full transition-shadow hover:shadow-pop hover:border-line-strong focus-visible:shadow-pop' },
       h('div', { class: 'relative h-40 bg-stage overflow-hidden border-b border-line' },
         r.thumb ? h('img', { src: fileUrl(r.name, r.thumb), loading: 'lazy', alt: '', class: 'size-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]' })
           : h('div', { class: 'size-full grid place-items-center text-faint' }, icon('image', 'size-6')),
@@ -91,7 +92,7 @@ async function showRuns() {
         h('div', { class: 'flex items-center gap-2 text-[12px] text-muted' },
           h('span', { class: 'tabular-nums' }, T.reviewed(r.reviewed, r.marks)), r.human ? h('span', { class: 'chip h-5 sev-h' }, h('span', { class: 'sev-dot' }), `+${r.human}`) : null,
           h('span', { class: 'ml-auto' }, relTime(r.started))),
-        h('div', { class: 'h-1 rounded-full bg-surface-2 overflow-hidden' }, h('div', { class: `h-full rounded-full ${pct === 100 ? 'bg-ok' : 'bg-accent'}`, style: `width:${pct}%` }))))
+        h('div', { class: 'h-1 rounded-full bg-surface-2 overflow-hidden' }, h('div', { class: `h-full rounded-full ${pct === 100 ? 'bg-ok' : 'bg-accent'}`, style: `width:${pct}%` })))))
   }
   const paint = () => {
     const f = (r) => !q || `${r.scenario} ${r.url} ${r.name}`.toLowerCase().includes(q)
@@ -106,8 +107,8 @@ async function showRuns() {
   put(app, 
     h('header', { class: 'sticky top-0 z-10 bg-canvas/85 backdrop-blur border-b border-line' },
       h('div', { class: 'max-w-6xl mx-auto px-5 h-14 flex items-center gap-4' },
-        h('div', { class: 'flex items-center gap-2 font-semibold' }, h('span', { class: 'grid place-items-center size-7 rounded-lg bg-accent text-accent-fg' }, icon('activity', 'size-4')), 'ux-patrol', h('span', { class: 'text-muted font-normal' }, `· ${T.runs}`)),
-        h('div', { class: 'ml-auto relative w-64' }, h('span', { class: 'absolute left-2.5 top-2 text-faint' }, icon('search')), search))),
+        h('div', { class: 'flex items-center gap-2 font-semibold whitespace-nowrap shrink-0' }, h('span', { class: 'grid place-items-center size-7 rounded-lg bg-accent text-accent-fg' }, icon('activity', 'size-4')), 'ux-patrol', h('span', { class: 'hidden sm:inline text-muted font-normal' }, `· ${T.runs}`)),
+        h('div', { class: 'ml-auto relative flex-1 min-w-0 max-w-64' }, h('span', { class: 'absolute left-2.5 top-2 text-faint' }, icon('search')), search))),
     h('main', { class: 'max-w-6xl mx-auto px-5 py-6' }, grid, rest))
   paint()
 }
@@ -137,8 +138,8 @@ function buildRun() {
   R = {
     head: h('header', { class: 'h-12 shrink-0 border-b border-line bg-surface flex items-center gap-2 px-2' }),
     list: h('aside', { class: 'hidden lg:flex flex-col min-h-0 border-r border-line bg-surface', 'aria-label': 'issues' }),
-    stageWrap: h('section', { class: 'relative min-h-[55vh] lg:min-h-0' }),
-    detail: h('aside', { class: 'flex flex-col min-h-0 border-l border-line bg-surface overflow-y-auto', 'aria-label': T.details }),
+    stageWrap: h('section', { class: 'relative h-[56vh] lg:h-auto lg:min-h-0' }),
+    detail: h('aside', { class: 'flex flex-col lg:min-h-0 border-t lg:border-t-0 lg:border-l border-line bg-surface lg:overflow-y-auto', 'aria-label': T.details }),
   }
   const stageHost = h('div', { class: 'absolute inset-0' })
   R.noShot = h('div', { class: 'absolute inset-0 hidden overflow-auto bg-stage p-6' })
@@ -153,7 +154,7 @@ function buildRun() {
     onZoom: (k) => { st.zoom = k; const z = $('[data-zoom]', R.toolbar); if (z) z.textContent = `${Math.round(k * 100)}%` },
   })
   put(app, h('div', { class: 'h-full flex flex-col' }, R.head,
-    h('div', { class: 'flex-1 min-h-0 grid lg:grid-cols-[300px_minmax(0,1fr)_340px] grid-rows-[auto_auto] lg:grid-rows-1' }, R.list, R.stageWrap, R.detail)))
+    h('div', { class: 'flex-1 min-h-0 overflow-y-auto lg:overflow-hidden grid content-start lg:content-stretch lg:grid-cols-[300px_minmax(0,1fr)_340px] lg:grid-rows-1' }, R.list, R.stageWrap, R.detail)))
 }
 
 function paint() {
@@ -170,15 +171,18 @@ function paintHead() {
     h('button', { class: 'btn btn-icon lg:hidden', 'aria-label': 'issues', onclick: openListSheet }, icon('list')),
     h('div', { class: 'min-w-0 flex flex-col leading-tight mr-2' },
       h('span', { class: 'font-semibold truncate' }, info.scenario),
-      h('span', { class: 'text-[11px] text-muted truncate max-w-[36vw]' }, [info.url, info.render, relTime(info.started)].filter(Boolean).join(' · '))),
+      h('span', { class: 'flex items-center gap-1 text-[11px] text-muted min-w-0' },
+        info.url ? h('a', { href: info.url, target: '_blank', rel: 'noopener noreferrer', class: 'inline-flex items-center gap-1 min-w-0 hover:text-accent hover:underline underline-offset-2', title: T.openPage },
+          h('span', { class: 'truncate max-w-[40vw] lg:max-w-[30vw]' }, info.url), icon('external', 'size-3')) : null,
+        h('span', { class: 'hidden md:inline truncate' }, [info.render, relTime(info.started)].filter(Boolean).map((x) => ` · ${x}`).join('')))),
     keys.length > 1 ? h('div', { class: 'seg hidden md:inline-flex' }, keys.map((k) => h('button', { 'aria-pressed': String(k === st.key), onclick: () => { st.sel = null; st.shotId = null; go(`#/run/${encodeURIComponent(st.run)}/${encodeURIComponent(k)}`) } },
       k, h('span', { class: 'text-faint tabular-nums' }, st.data.marks[k].marks.length)))) : null,
     h('div', { class: 'ml-auto hidden sm:flex items-center gap-2 mr-1', title: T.reviewed(p.done, p.total) },
       h('div', { class: 'w-28 h-1.5 rounded-full bg-surface-2 overflow-hidden' }, h('div', { class: `h-full rounded-full transition-[width] duration-300 ${pct === 100 ? 'bg-ok' : 'bg-accent'}`, style: `width:${pct}%` })),
       h('span', { class: 'text-[12px] text-muted tabular-nums' }, T.reviewed(p.done, p.total))),
     h('button', { class: 'btn btn-outline ml-auto sm:ml-0', onclick: (e) => exportMenu(e.currentTarget) }, icon('download', 'size-3.5'), h('span', { class: 'hidden md:inline' }, T.export)),
-    h('button', { class: 'btn btn-outline gap-1', onclick: palette, title: T.palette }, icon('command', 'size-3.5'), h('span', { class: 'kbd border-0 bg-transparent' }, 'K')),
-    h('button', { class: 'btn btn-icon', onclick: shortcuts, 'aria-label': T.shortcuts, title: `${T.shortcuts} (?)` }, icon('keyboard')))
+    h('button', { class: 'btn btn-outline gap-1', onclick: palette, title: T.palette, 'aria-label': T.palette }, icon('command', 'size-3.5'), h('span', { class: 'kbd border-0 bg-transparent' }, 'K')),
+    h('button', { class: 'btn btn-icon no-touch', onclick: shortcuts, 'aria-label': T.shortcuts, title: `${T.shortcuts} (?)` }, icon('keyboard')))
 }
 
 function listBody() {
@@ -498,6 +502,7 @@ function palette() {
   const cmds = () => {
     const list = [
       { label: T.nextOpen, hint: '↵', run: nextOpen },
+      ...(st.data.info.url ? [{ label: T.openPage, run: () => window.open(st.data.info.url, '_blank', 'noopener,noreferrer') }] : []),
       { label: `${T.fit}`, hint: '0', run: () => st.viewer.fit() },
       { label: '100%', hint: '1', run: () => st.viewer.actual() },
       { label: `${T.layer} ${st.layer ? '✓' : ''}`, hint: 'L', run: () => { st.layer = !st.layer; paintStage() } },

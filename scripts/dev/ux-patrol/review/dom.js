@@ -4,7 +4,7 @@ export const ZH = (navigator.language || '').toLowerCase().startsWith('zh')
 
 export const T = ZH ? {
   runs: '巡检记录', search: '搜索', runsEmpty: '还没有带标记的巡检记录', unmarked: (n) => `没有标记的记录（${n}）`,
-  back: '返回', all: '全部', open: '待验', confirmed: '确认', false_positive: '误报', pending: '待定',
+  back: '返回', all: '全部', open: '待验', openPage: '打开被测页面', confirmed: '确认', false_positive: '误报', pending: '待定',
   reviewed: (a, b) => `${a}/${b} 已验收`, noShot: '无截图', shot: '截图', human: '人工补标',
   details: '详情', selectHint: '在左侧或图上选一个问题', summary: '现象', selector: '元素', metric: '指标', evidence: '证据',
   note: '备注', notePh: '为什么、怎么复现…', saved: '已保存', saving: '保存中…', severity: '严重度', repeats: '出现',
@@ -18,7 +18,7 @@ export const T = ZH ? {
     ['空格 + 拖动', '平移'], ['⌘/Ctrl + 滚轮', '缩放'], ['⌘/Ctrl + K', '命令面板'], ['⌘/Ctrl + Z', '撤销'], ['?', '快捷键']],
 } : {
   runs: 'Patrol runs', search: 'Search', runsEmpty: 'No runs with marks yet', unmarked: (n) => `Runs without marks (${n})`,
-  back: 'Back', all: 'All', open: 'Open', confirmed: 'Confirm', false_positive: 'False positive', pending: 'Pending',
+  back: 'Back', all: 'All', open: 'Open', openPage: 'Open the tested page', confirmed: 'Confirm', false_positive: 'False positive', pending: 'Pending',
   reviewed: (a, b) => `${a}/${b} reviewed`, noShot: 'No screenshot', shot: 'Shot', human: 'Added by hand',
   details: 'Details', selectHint: 'Pick an issue in the list or on the image', summary: 'What', selector: 'Element', metric: 'Metric', evidence: 'Evidence',
   note: 'Note', notePh: 'Why, how to reproduce…', saved: 'Saved', saving: 'Saving…', severity: 'Severity', repeats: 'Seen in',

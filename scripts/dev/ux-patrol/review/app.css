@@ -80,10 +80,20 @@
 .stage-world.animate { transition: transform .32s cubic-bezier(.2, .8, .2, 1); }
 .mark-box, .mark-tag { transition: opacity .15s; }
 .dim-others .mark:not(.is-hot) { opacity: .28; }
-.mark.is-rejected .mark-box { stroke-dasharray: 6 4; }
+.stage-world svg rect[stroke] { stroke-width: calc(var(--sw, 2) * var(--px, 1) * 1px); }
+.mark.is-rejected .mark-box { stroke-dasharray: calc(6px * var(--px, 1)) calc(4px * var(--px, 1)); }
+.stage-world svg .is-ghost { fill-opacity: 0.12; stroke-dasharray: calc(5px * var(--px, 1)) calc(4px * var(--px, 1)); }
 .mark.is-rejected { opacity: .45; }
 @keyframes toast-in { from { transform: translateY(8px); opacity: 0 } to { transform: none; opacity: 1 } }
 .toast-in { animation: toast-in .18s ease-out; }
 @keyframes pop-in { from { transform: scale(.97); opacity: 0 } to { transform: none; opacity: 1 } }
 .pop-in { animation: pop-in .14s ease-out; }
+/* touch: 40 px targets, no keyboard hints */
+@media (pointer: coarse) {
+  .btn { height: 2.5rem; }
+  .btn-icon { width: 2.5rem; }
+  .seg > button { height: 2.25rem; }
+  button .kbd, a .kbd { display: none; }
+  .no-touch { display: none !important; }
+}
 @media (prefers-reduced-motion: reduce) { .stage-world.animate { transition: none } .toast-in, .pop-in { animation: none } }

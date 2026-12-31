@@ -33,7 +33,8 @@ to rasterize an export.
 `--run DIR`, and prints `http://127.0.0.1:<port>/<token>/`.
 
 - Run list: cards with the first marked shot, progress and age; runs
-  without marks fold away.
+  without marks fold away. The tested URL opens in a new tab from the card
+  corner, the run header, or the command palette.
 - A run: issue list (search; All / Open / Confirmed / False positive),
   the stage, and the details of the selected issue (verdict, summary,
   element, metric, evidence, note). List and stage highlight each other
@@ -51,8 +52,9 @@ to rasterize an export.
   shot with its marks as PNG, or copy a Markdown summary (confirmed,
   false positives, still open).
 - Light and dark follow the system; labels follow the browser language
-  (Chinese or English); narrow screens stack stage and details and open
-  the list as a sheet.
+  (Chinese or English). On a phone, stage and details stack and scroll,
+  the list opens as a sheet, pinch and one-finger drag work on the stage,
+  and touch targets grow to 40 px.
 
 Stack: plain ES modules and Tailwind CSS v4, no framework and no runtime
 dependency. `review/app.css` is the Tailwind input; `review/styles.css`
