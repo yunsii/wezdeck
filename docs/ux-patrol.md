@@ -221,8 +221,9 @@ are off-the-record, so nothing lands in the browser profile.
 cookies expiring within 10 minutes, never values. Screenshots and frames
 of a signed-in page can show the account, so evidence stays local.
 
-`signed_in` is a selector visible only when signed in. It is checked after
-each load; when it is missing the run stops with a setup error (`not signed
+`signed_in` is a Playwright selector (CSS or `text=`, as in `never_click`)
+visible only when signed in. After each load it is given 10 s to appear,
+since client-rendered pages draw the account only after their own fetches; when it is missing the run stops with a setup error (`not signed
 in`) rather than measure a signed-out page under a signed-in label. A
 source that fails or returns nothing also stops the run: there is no
 silent fallback to signed out. `--auth off` runs the same scenario signed

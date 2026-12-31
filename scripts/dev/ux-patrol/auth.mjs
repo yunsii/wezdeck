@@ -118,12 +118,9 @@ export async function loadAuth(auth, scenarioUrl, { egoBin } = {}) {
 }
 
 /** True when the scenario's signed-in marker is on the page (null: no check). */
-export async function checkSignedIn(page, auth) {
+// A Playwright selector (CSS or text=, same as never_click), waited for: client-rendered
+// pages show the signed-in element only after their own fetches, well after `load`.
+export async function checkSignedIn(page, auth, timeout = 10000) {
   if (!auth?.signed_in) return null
-  return page.evaluate((sel) => {
-    const el = document.querySelector(sel)
-    if (!el) return false
-    const r = el.getBoundingClientRect()
-    return r.width > 0 && r.height > 0
-  }, auth.signed_in).catch(() => false)
+  return page.locator(auth.signed_in).first().waitFor({ state: 'visible', timeout }).then(() => true, () => false)
 }

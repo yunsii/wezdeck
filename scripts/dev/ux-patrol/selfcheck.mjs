@@ -42,7 +42,7 @@ const CASES = [
   // checked, and a wrong session fails setup instead of running signed out
   {
     page: 'auth', steps: [{ snapshot: 'end' }],
-    auth: { source: 'command', command: `printf '%s' '[{"name":"uxp_session","value":"ok","domain":"127.0.0.1","path":"/","httpOnly":true}]'`, signed_in: '#me' },
+    auth: { source: 'command', command: `printf '%s' '[{"name":"uxp_session","value":"ok","domain":"127.0.0.1","path":"/","httpOnly":true}]'`, signed_in: 'text=/Signed in as/' },
     expect: { [D]: [], [M]: [] }, exact: true, authCookies: 1,
   },
   {
@@ -65,7 +65,8 @@ const server = http.createServer((req, res) => {
   let body
   try { body = readFileSync(join(here, 'fixtures', `${name}.html`), 'utf8') } catch { res.statusCode = 404; return res.end() }
   const signedIn = /(?:^|;\s*)uxp_session=ok(?:;|$)/.test(req.headers.cookie || '')
-  body = body.replace('__ME__', signedIn ? '<p id="me">signed in</p>' : '<a href="/login">Sign in</a>')
+  // rendered late, like a client-fetched account menu, and matched by a text= selector
+  body = body.replace('__ME__', signedIn ? '<p id="me"></p><script>setTimeout(() => { me.textContent = "Signed in as tester" }, 1500)</script>' : '<a href="/login">Sign in</a>')
   body = body.replace('__KIND__', req.headers['sec-ch-ua-mobile'] === '?1' ? 'mobile' : 'desktop')
   res.setHeader('content-type', 'text/html; charset=utf-8')
   res.end(body)
