@@ -6,7 +6,8 @@
 // Exit 0 clean, 1 candidates, 2 setup error.
 import { createRequire } from 'node:module'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join, dirname } from 'node:path'
+import { join, dirname, relative } from 'node:path'
+import { writeMarks } from './marks.mjs'
 import { cpus, loadavg } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { calibrate, hostScore, CPU_TIERS } from './calibrate.mjs'
@@ -110,6 +111,9 @@ async function runOnce(pw, browser, scenario, device, deviceName, variant, cfg, 
     requests.push({ t: reqStart.get(r) || Date.now(), tf: Date.now(), method: r.method(), url: r.url(), type: r.resourceType(), status: 0, failed: failure, blocked: /BLOCKED_BY_CLIENT/i.test(failure) })
   })
   const evDir = join(cfg.out, 'evidence', `${deviceName}${variant.tag}`)
+  // evidence paths are relative to the run directory so a run can be moved
+  // or served (ux-patrol serve) without rewriting them
+  const relOut = (f) => relative(cfg.out, f)
   if (saveEvidence) mkdirSync(join(evDir, 'frames'), { recursive: true })
 
   const steps = []
@@ -158,17 +162,22 @@ async function runOnce(pw, browser, scenario, device, deviceName, variant, cfg, 
   const minTarget = device.class === 'mobile' ? 44 : 24
   // crops are cut right after the scan: bboxes are viewport coordinates
   let cropN = 0
-  const scan = async () => {
+  const scan = async (label) => {
     const layout = await page.evaluate(layoutScan, { minTarget, mobile: device.class === 'mobile', limit: 8 }).catch(() => null)
     if (!layout || !saveEvidence) return layout
     const items = [layout.horizontal?.offenders?.[0], ...layout.overflow, ...layout.small, ...layout.overlap, layout.fixedCover?.layers?.[0]].filter((x) => x?.bbox)
+    // the viewport as the scan saw it, in CSS pixels, so every bbox of this
+    // scan lands on it unchanged (marks.json, the review page draws on it)
+    const shotFile = join(evDir, `shot-${label}.jpg`)
+    const shot = await page.screenshot({ path: shotFile, type: 'jpeg', quality: 75, scale: 'css' }).then(() => relOut(shotFile)).catch(() => null)
+    if (shot) for (const it of items) it.shot = shot
     for (const it of items) {
       const [x, y, w, h] = it.bbox
       if (w < 1 || h < 1) continue
       // clip is in document coordinates; bboxes are viewport coordinates
       const clip = { x: Math.max(0, x - 24 + layout.scroll.x), y: Math.max(0, y - 24 + layout.scroll.y), width: Math.min(device.width, w + 48), height: Math.min(device.height, h + 48) }
       const file = join(evDir, `crop-${String(++cropN).padStart(3, '0')}.jpg`)
-      await page.screenshot({ path: file, type: 'jpeg', quality: 70, clip }).then(() => { it.crop = file }).catch(() => {})
+      await page.screenshot({ path: file, type: 'jpeg', quality: 70, clip }).then(() => { it.crop = relOut(file) }).catch(() => {})
     }
     return layout
   }
@@ -178,9 +187,9 @@ async function runOnce(pw, browser, scenario, device, deviceName, variant, cfg, 
     const name = `${i + 1}-${intent}`
     const gesture = intent === 'swipe' || (intent === 'scroll' && step.scroll?.to !== 'top')
     await record(name, intent, () => runStep(ctx, intent, step[intent]), gesture)
-    if (intent === 'snapshot') steps.at(-1).layout = await scan()
+    if (intent === 'snapshot') steps.at(-1).layout = await scan(name)
   }
-  const finalLayout = await scan()
+  const finalLayout = await scan('final')
   const uxp = await page.evaluate(() => {
     const P = window.__uxp
     return { loaf: P.loaf, longtask: P.longtask, shifts: P.shifts, events: P.events, errors: P.errors, load: P.load, hidden: P.hidden, visible: document.visibilityState === 'visible' }
@@ -212,7 +221,7 @@ async function runOnce(pw, browser, scenario, device, deviceName, variant, cfg, 
       const save = (idx) => {
         const file = join(evDir, 'frames', `${s.name}-f${String(idx).padStart(4, '0')}.jpg`)
         writeFileSync(file, Buffer.from(s.trace.data[idx], 'base64'))
-        return file
+        return relOut(file)
       }
       for (const f of step.blankFlashes) f.files = [f.index - 1, f.index, f.index + 1].map(save)
       if (frames && s.scroll && frames.jank_frames) {
@@ -225,8 +234,8 @@ async function runOnce(pw, browser, scenario, device, deviceName, variant, cfg, 
   }
   let shot = null
   if (saveEvidence) {
-    shot = join(evDir, 'final.jpg')
-    await page.screenshot({ path: shot, type: 'jpeg', quality: 60 }).catch(() => { shot = null })
+    const file = join(evDir, 'final.jpg')
+    shot = await page.screenshot({ path: file, type: 'jpeg', quality: 60 }).then(() => relOut(file)).catch(() => null)
   }
   const candidates = detectRun({ steps: runSteps, shifts: uxp.shifts, stepAt }, device, budgetsFor(scenario, deviceName, device.class))
   await context.close()
@@ -357,6 +366,9 @@ export async function run(cfg) {
         },
         skipped_steps: runs[0].skipped, screenshot: runs[0].shot, candidates,
       }
+      // the mark layer for the review page and annotate (marks.mjs)
+      writeMarks(cfg.out, { key, name, cls: device.class, width: device.width, height: device.height },
+        { scenario: scenario.name, url: urlFor(scenario, locale), started: summary.started, render: summary.render }, candidates)
     }
   }
   if (summary.cpu_calibration?.host_score && !cfg.cpuCalibration) {

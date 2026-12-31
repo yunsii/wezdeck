@@ -73,7 +73,8 @@ wezdeck ux-patrol run --scenario <file>.yaml [--device desktop-1440,android-mid]
 Each device × locale × theme runs 3 times; only issues seen in most runs are
 kept. The last line `out:` is the run directory: `summary.json`
 (candidates, metrics, blocked requests, `auth`, `cpu_calibration`) and
-`evidence/<device>/` (crops, frames around drops, full-page screenshot).
+`evidence/<device>/` (`marks.json`, viewport shots, crops, frames around
+drops). Evidence paths are relative to the run directory.
 Exit 0 clean, 1 candidates, 2 setup error (read `setup_errors`).
 
 ## 4. Read the result
@@ -101,10 +102,28 @@ Check every candidate against its evidence before calling it a finding:
 - A console error caused by blocked telemetry goes into `ignore_errors`,
   with a line in the report.
 
-## 5. Report
+## 5. Human review
+
+When a person should accept the findings (before a report goes out, or
+when they ask to check), start `wezdeck ux-patrol serve --run <out>` in the
+background and give them the printed URL (local only, tokenized). They
+confirm or reject each mark on its screenshot and box what was missed;
+the result is `<out>/review.json`. Stop the service when they are done.
+Details: `$WEZDECK_REPO/docs/ux-patrol-review.md`.
+
+When checking a page by hand (no engine run, e.g. a signed-in page in the
+user's browser), save the screenshots and write a `marks.json` with
+`source: agent` marks in the same layout, so the same page reviews it.
+
+## 6. Report
 
 Unless a repository skill says where reports live, write one Markdown file
 next to the run and give the user its path:
+
+With a `review.json`, only confirmed marks and hand boxes are findings;
+false positives go to a short engine-work list; unreviewed marks are
+labelled unreviewed. For images, run `wezdeck ux-patrol annotate <out>` and
+use `annotated-*.png` (boxes and numbers match the mark list).
 
 1. One-line conclusion; scope (scenario, devices, repeats, engine commit,
    browser version, `render`, `display_hz`, signed in or out and the

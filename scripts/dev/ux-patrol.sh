@@ -7,6 +7,8 @@
 #   wezdeck ux-patrol run --scenario FILE [--url URL] [--device A,B]
 #                         [--repeat N] [--out DIR] [--browser windows|headless]
 #                         [--auth off]
+#   wezdeck ux-patrol serve [--run DIR ...] [--port N]
+#   wezdeck ux-patrol annotate DIR
 #   wezdeck ux-patrol devices [--json]
 #   wezdeck ux-patrol selfcheck
 #
@@ -24,6 +26,10 @@
 # blocked in the engine. OUT defaults to ~/.local/state/wezdeck/ux-patrol/;
 # runs older than 30 days are removed at the start of each run. Logs one
 # `category=ux_patrol` row per run.
+# serve opens a local review page (127.0.0.1, tokenized URL) over the runs in
+# OUT's parent and any --run DIR: candidates boxed on their screenshots
+# (marks.json), confirm / reject / add a box; verdicts go to DIR/review.json.
+# annotate writes DIR/evidence/<device>/annotated-<shot>.png for sharing.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -55,6 +61,13 @@ case "$cmd" in
   calibrate)
     # measure this host and print the throttling rate per CPU tier
     exec node "$eng/engine.mjs" --calibrate --web "$(web_dir)" "$@"
+    ;;
+  serve)
+    exec node "$eng/serve.mjs" "$@"
+    ;;
+  annotate)
+    [[ -n "${1:-}" && -d "$1" ]] || { echo "ux-patrol annotate: give a run directory" >&2; exit 2; }
+    exec node "$eng/marks.mjs" --run "$(cd "$1" && pwd)" --web "$(web_dir)"
     ;;
   selfcheck)
     exec node "$eng/selfcheck.mjs" --web "$(web_dir)" "$@"
@@ -115,10 +128,10 @@ PY
     exit "$rc"
     ;;
   -h|--help|help|'')
-    sed -n '2,23p' "$0"
+    sed -n '2,32p' "$0"
     ;;
   *)
-    echo "ux-patrol: unknown command $cmd (run | devices | selfcheck)" >&2
+    echo "ux-patrol: unknown command $cmd (run | serve | annotate | devices | calibrate | selfcheck)" >&2
     exit 2
     ;;
 esac

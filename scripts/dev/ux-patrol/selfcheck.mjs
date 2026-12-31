@@ -11,6 +11,9 @@ import { fileURLToPath } from 'node:url'
 import { run, loadPlaywright, openBrowser } from './engine.mjs'
 import { calibrate } from './calibrate.mjs'
 import { DEVICES, checkDevice } from './devices.mjs'
+import { readMarks } from './marks.mjs'
+import { createServer } from './serve.mjs'
+import { existsSync } from 'node:fs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const web = process.argv[process.argv.indexOf('--web') + 1]
@@ -26,7 +29,7 @@ const CASES = [
   { page: 'shift', steps: [{ wait: 1200 }], expect: { [D]: ['layout-shift'], [M]: ['layout-shift'] } },
   { page: 'loaf', steps: [{ wait: 600 }], expect: { [D]: ['loaf-over-budget'], [M]: ['loaf-over-budget'] } },
   { page: 'overflow', steps: [{ snapshot: 'end' }], expect: { [D]: ['overflow@tag', '!horizontal-scroll'], [M]: ['overflow@tag', 'horizontal-scroll@wide'] } },
-  { page: 'target', steps: [{ snapshot: 'end' }], expect: { [D]: ['small-target@tiny', '!small-target@spaced', '!small-target@barlink'], [M]: ['mobile-tap-target@tiny', 'mobile-tap-target@mid', 'mobile-tap-target@spaced'] } },
+  { page: 'target', steps: [{ snapshot: 'end' }], marks: true, expect: { [D]: ['small-target@tiny', '!small-target@spaced', '!small-target@barlink'], [M]: ['mobile-tap-target@tiny', 'mobile-tap-target@mid', 'mobile-tap-target@spaced'] } },
   { page: 'error', steps: [{ wait: 300 }], expect: { [D]: ['hydration-error', 'console-error'], [M]: ['hydration-error'] } },
   { page: 'dup', steps: [{ wait: 300 }], expect: { [D]: ['duplicate-request@/api/data'], [M]: ['duplicate-request'] } },
   { page: 'jank', steps: SCROLL, repeat: 3, expect: { [D]: ['scroll-dropped-frames'], [M]: ['scroll-dropped-frames'] } },
@@ -111,6 +114,19 @@ for (const c of CASES) {
     }
     if (c.exact && cands.length) failures.push(`${c.page} ${dev}: expected clean; got ${cands.map((x) => `${x.rule} (${x.summary})`).join('; ')}`)
   }
+  if (c.marks) {
+    // every layout candidate lands on the shot it was measured on (marks.json)
+    const docs = readMarks(join(out, label))
+    for (const dev of [D, M]) {
+      const doc = docs[dev]
+      const layoutMarks = (doc?.marks || []).filter((m) => m.dimension === 'layout' || m.dimension === 'a11y')
+      if (!layoutMarks.length) failures.push(`${label} ${dev}: marks.json has no layout marks`)
+      for (const m of layoutMarks) {
+        const shot = doc.shots.find((x) => x.id === m.shot)
+        if (!shot || !m.bbox || !existsSync(join(out, label, shot.file))) failures.push(`${label} ${dev}: mark ${m.id} (${m.rule}) has no shot or box`)
+      }
+    }
+  }
   for (const kind of c.blocked || []) {
     if (!summary.blocked.some((b) => b.kind === kind)) failures.push(`${c.page}: guard did not report a blocked ${kind}`)
   }
@@ -118,6 +134,25 @@ for (const c of CASES) {
   console.log(`${label.padEnd(12)} ${String(Date.now() - t).padStart(5)} ms  ${JSON.stringify(got)}`)
 }
 if (writes.length) failures.push(`mutating requests reached the server: ${writes.join(', ')}`)
+
+// review service: token required, no path escape, verdicts written to review.json
+{
+  const { server: rs, token } = createServer({ root: out })
+  await new Promise((r) => rs.listen(0, '127.0.0.1', r))
+  const rb = `http://127.0.0.1:${rs.address().port}`
+  const code = async (path, init) => (await fetch(rb + path, init)).status
+  if ((await code('/')) !== 404) failures.push('review: page served without the token')
+  if ((await code(`/${token}/file/target/..%2F..%2F..%2Fetc%2Fpasswd`)) !== 404) failures.push('review: path escape not refused')
+  if ((await code(`/${token}/file/target/evidence/${D}/marks.json`)) !== 200) failures.push('review: marks.json not served')
+  const post = (body, type = 'application/json') => code(`/${token}/api/review/target`, { method: 'POST', headers: { 'content-type': type }, body: JSON.stringify(body) })
+  if ((await post({ type: 'verdict', mark: `${M}#m1`, verdict: 'confirmed' }, 'text/plain')) !== 415) failures.push('review: non-JSON post accepted')
+  if ((await post({ type: 'verdict', mark: `${M}#m1`, verdict: 'confirmed' })) !== 200) failures.push('review: verdict not accepted')
+  if ((await post({ type: 'add', key: M, shot: 'shot-final', bbox: [1, 2, 30, 40], note: 'missed' })) !== 200) failures.push('review: hand box not accepted')
+  const review = JSON.parse(readFileSync(join(out, 'target', 'review.json'), 'utf8'))
+  if (review.verdicts[`${M}#m1`]?.verdict !== 'confirmed' || review.human[0]?.note !== 'missed') failures.push(`review: review.json wrong ${JSON.stringify(review)}`)
+  rs.close()
+  console.log('review       token, path escape, verdict and hand box checked')
+}
 server.close()
 if (!process.env.UX_PATROL_KEEP) rmSync(out, { recursive: true, force: true })
 else console.log(`kept: ${out}`)

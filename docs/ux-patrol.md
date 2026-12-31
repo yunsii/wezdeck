@@ -134,6 +134,8 @@ wezdeck ux-patrol calibrate [--browser headless|windows] [--json]  # CPU rate pe
 wezdeck ux-patrol judge    --evidence DIR [--panel auto|LIST] [--min-votes 2]
 wezdeck ux-patrol explore  --scenario FILE --persona FILE [--steps 30]
 wezdeck ux-patrol quota    [--json]          # agy / claude remaining windows
+wezdeck ux-patrol serve    [--run DIR ...] [--port 9440]  # local review page
+wezdeck ux-patrol annotate DIR               # marks burned into PNGs
 wezdeck ux-patrol selfcheck                  # fixtures with known answers
 ```
 
@@ -232,13 +234,17 @@ write.
 
 ```
 OUT/
-  summary.json        # run meta, per-step metrics, candidates, blocked requests
-  findings.json       # after judge: confirmed findings (schema below)
-  frames/*.jpg        # trace screenshots around flagged moments only
-  shots/*.png         # per-step and per-viewport screenshots
-  trace/*.json.gz     # CDP trace per step (kept 7 days)
-  video/*.webm        # optional, off by default (disk)
+  config.json, summary.json        # run input; meta, metrics, candidates, blocked
+  evidence/<device>/marks.json     # mark layer: boxes on the shots they were measured on
+  evidence/<device>/shot-*.jpg     # viewport at each layout scan, CSS pixels
+  evidence/<device>/crop-*.jpg, frames/*.jpg, final.jpg
+  evidence/<device>/annotated-*.png  # after `annotate`
+  review.json                      # after review in `serve`
+  findings.json                    # after judge (P1)
 ```
+
+Evidence paths are relative to OUT. Marks, the review page and
+`annotate`: [ux-patrol-review.md](ux-patrol-review.md).
 
 Finding fields: `id`, `dimension` (smoothness | continuity | layout |
 a11y | reliability | flow), `rule`, `severity` (0–4), `device`,

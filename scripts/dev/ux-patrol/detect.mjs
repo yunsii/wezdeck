@@ -154,34 +154,34 @@ export function detectLayout(layout, s, device, budgets) {
   if (layout.horizontal) {
     const o = layout.horizontal.offenders[0]
     out.push(cand('horizontal-scroll', 'layout', 3, {
-      step: s, selector: o?.sel || 'html', bbox: o?.bbox, evidence: o?.crop ? { crop: o.crop } : undefined,
+      step: s, selector: o?.sel || 'html', bbox: o?.bbox, evidence: ev(o),
       metric: { value: layout.horizontal.docWidth, viewport: layout.horizontal.viewport, offenders: layout.horizontal.offenders },
       summary: `the page scrolls sideways: ${layout.horizontal.docWidth}px wide in a ${layout.horizontal.viewport}px viewport${o ? `, widest offender ${o.sel}` : ''}`,
     }))
   }
   for (const o of layout.overflow) {
     out.push(cand('overflow', 'layout', 2, {
-      step: s, selector: o.sel, bbox: o.bbox, evidence: o.crop ? { crop: o.crop } : undefined, metric: { scrollWidth: o.scrollWidth, clientWidth: o.clientWidth },
+      step: s, selector: o.sel, bbox: o.bbox, evidence: ev(o), metric: { scrollWidth: o.scrollWidth, clientWidth: o.clientWidth },
       summary: `text clipped without an ellipsis in ${o.sel}: "${o.text}"`,
     }))
   }
   const rule = mobile ? 'mobile-tap-target' : 'small-target'
   for (const t of layout.small) {
     out.push(cand(rule, mobile ? 'layout' : 'a11y', mobile ? 2 : 1, {
-      step: s, selector: t.sel, bbox: t.bbox, evidence: t.crop ? { crop: t.crop } : undefined, metric: { w: t.w, h: t.h, min: mobile ? 44 : 24, ...(t.near ? { too_close_to: t.near } : {}) },
+      step: s, selector: t.sel, bbox: t.bbox, evidence: ev(t), metric: { w: t.w, h: t.h, min: mobile ? 44 : 24, ...(t.near ? { too_close_to: t.near } : {}) },
       summary: `${t.w}×${t.h} target ${t.text ? `"${t.text}" ` : ''}is under ${mobile ? 44 : 24} px`,
     }))
   }
   for (const o of layout.overlap) {
     out.push(cand('overlap', 'layout', 2, {
-      step: s, selector: `${o.a} ⨯ ${o.b}`, bbox: o.bbox, evidence: o.crop ? { crop: o.crop } : undefined, metric: { area: o.area },
+      step: s, selector: `${o.a} ⨯ ${o.b}`, bbox: o.bbox, evidence: ev(o), metric: { area: o.area },
       summary: `${o.a} cannot be clicked: ${o.b} covers its centre`,
     }))
   }
   if (layout.fixedCover && layout.fixedCover.ratio > budgets.fixed_cover) {
     out.push(cand('fixed-cover', 'layout', 2, {
       step: s, selector: layout.fixedCover.layers[0]?.sel || '', bbox: layout.fixedCover.layers[0]?.bbox,
-      evidence: layout.fixedCover.layers[0]?.crop ? { crop: layout.fixedCover.layers[0].crop } : undefined,
+      evidence: ev(layout.fixedCover.layers[0]),
       metric: { value: Math.round(layout.fixedCover.ratio * 100) / 100, budget: budgets.fixed_cover, layers: layout.fixedCover.layers },
       summary: `fixed or sticky layers cover ${Math.round(layout.fixedCover.ratio * 100)}% of the screen`,
     }))
@@ -203,6 +203,13 @@ export function detectRun(run, device, budgets) {
     }))
   }
   return out
+}
+
+// layout evidence: a crop around the element and the viewport shot the box
+// was measured on (the box is in that shot's CSS pixels)
+function ev(o) {
+  if (!o || (!o.crop && !o.shot)) return undefined
+  return { ...(o.crop ? { crop: o.crop } : {}), ...(o.shot ? { shot: o.shot } : {}) }
 }
 
 /** Keep candidates seen in a majority of repeats; merge their evidence. */
