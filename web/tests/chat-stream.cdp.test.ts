@@ -78,6 +78,13 @@ describe('Streaming reply', () => {
     const median = inking[Math.floor(inking.length / 2)] ?? 0
     console.log(`stream: characters inking median=${median}`)
     expect(median).toBeGreaterThan(15)
+    // the box's per-frame --grow-fresh reaches its veil only: inherited, it
+    // restyled the whole thread every frame, most of a phone's frame on a
+    // long reply (2026-12-31)
+    const easing = settled.filter((f) => f.fresh.box > 0)
+    expect(easing.length).toBeGreaterThan(0)
+    expect(easing.every((f) => f.fresh.reply === 0)).toBe(true)
+    expect(Math.max(...easing.map((f) => f.fresh.veil))).toBeGreaterThan(0)
     // 重放 streams it again (a remounted thread used to show it whole)
     await page.getByTestId('stream-replay').click()
     await expect
@@ -264,7 +271,14 @@ describe('Streaming reply', () => {
   })
 })
 
-type Frame = { at: number; line: number; reply: number; inking: number }
+type Frame = {
+  at: number
+  line: number
+  reply: number
+  inking: number
+  /** px of --grow-fresh on the easing box and inside it, the veil's height */
+  fresh: { box: number; reply: number; veil: number }
+}
 
 /** the turn line's place and the reply's height, each frame once painted */
 function paintedFrames(demo: Locator) {
@@ -272,6 +286,8 @@ function paintedFrames(demo: Locator) {
     (root) =>
       new Promise<Array<Frame>>((done) => {
         const el = root.querySelector<HTMLElement>('.overflow-y-auto')!
+        const box = root.querySelector<HTMLElement>('[data-grow-box]')
+        const px = (value: string) => Number.parseFloat(value) || 0
         const out: Array<Frame> = []
         const painted = new MessageChannel()
         let start = 0
@@ -300,6 +316,15 @@ function paintedFrames(demo: Locator) {
                   return m !== null && Number(m[1] || m[2]) < 0.95
                 },
               ).length,
+              fresh: {
+                box: px(
+                  getComputedStyle(box!).getPropertyValue('--grow-fresh'),
+                ),
+                reply: px(
+                  getComputedStyle(reply).getPropertyValue('--grow-fresh'),
+                ),
+                veil: px(getComputedStyle(box!, '::after').height),
+              },
             })
           }
           if (!start || at - start < 3_500) requestAnimationFrame(tick)

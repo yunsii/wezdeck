@@ -196,6 +196,16 @@
   initial-value: 0;
 }
 
+/* Set on the box every frame of an ease (chat-grow.tsx). Unregistered it
+   inherited, so each frame restyled everything in the thread — on a phone a
+   long reply spent most of each frame there (2026-12-31). Only the veil
+   takes it, explicitly. */
+@property --grow-fresh {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 [data-grow-box] {
   position: relative;
 }
@@ -207,7 +217,8 @@
   bottom: 0;
   /* only what this ease uncovered (chat-grow.tsx --grow-fresh): a full-height
      veil from the first frame paled the row already shown above the clip */
-  height: min(1.75rem, var(--grow-fresh, 0px));
+  --grow-fresh: inherit;
+  height: min(1.75rem, var(--grow-fresh));
   background: linear-gradient(
     to bottom,
     transparent,
