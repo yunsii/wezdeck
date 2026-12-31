@@ -513,12 +513,23 @@ func sessionFile(args json.RawMessage) (any, error) {
 	home, _ := os.UserHomeDir()
 	if a.Raw {
 		chunk, err := readSessionFileRaw(a.ID, a.Path, a.Offset, cwd, repoRoot, home)
+		if sessionFileFallbackErr(err) {
+			if data, mime, _, terr := transcriptImageForPath(a.ID, a.Path, home); terr == nil {
+				return serveImage(data, mime, a.Offset)
+			}
+		}
 		if err != nil {
 			hostlog.Logf("session_file", "id=%s raw=true err=%q ms=%d", a.ID, err.Error(), time.Since(start).Milliseconds())
 		}
 		return chunk, err
 	}
 	reply, err := readSessionFile(a.ID, a.Path, a.LineStart, a.LineEnd, cwd, repoRoot, home)
+	if sessionFileFallbackErr(err) {
+		// an image this session Read outside its roots (session_file_transcript.go)
+		if data, mime, target, terr := transcriptImageForPath(a.ID, a.Path, home); terr == nil {
+			reply, err = transcriptImageReply(target, mime, len(data)), nil
+		}
+	}
 	if err != nil {
 		hostlog.Logf("session_file", "id=%s err=%q ms=%d", a.ID, err.Error(), time.Since(start).Milliseconds())
 		return nil, err

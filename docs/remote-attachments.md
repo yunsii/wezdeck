@@ -113,4 +113,6 @@ browser screenshots) — become refs on the message (`images`:
 `<line byte offset>.<nth image in that line>`, `agent_claude.go`) and are
 read with `session.image {id, ref, offset}` (`remote_image.go`),
 which re-reads that one line and answers like `upload.get`; tool images load
-only once the call is opened.
+only once the call is opened. A path link to such an image in a reply (`/tmp/…/scratchpad/x.png`)
+opens the same embedded copy through `session.file` when the path is outside
+the session's roots (`session_file_transcript.go`).
